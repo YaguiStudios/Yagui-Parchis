@@ -2881,7 +2881,7 @@ const _au=auSubmit;
 auSubmit=async function(){if(!window.OLN||!OLN.ok())return _au();
  const nm=cleanNm($('auUser').value),pw=$('auPw').value;let key=acctKey(nm);
  if(!okNm(nm))return auFail(NM_MSG);
- if(auM=='up'){if(reserved(nm)||reserved(pw))return auFail(RES_MSG);if(pw.length<6)return auFail('La contraseña debe tener al menos 6 caracteres.');if(pw!==$('auPw2').value)return auFail('Las contraseñas no coinciden.')}
+ if(auM=='up'){if((reserved(nm)&&key!==window.__svcKey)||reserved(pw))return auFail(RES_MSG);if(pw.length<6)return auFail('La contraseña debe tener al menos 6 caracteres.');if(pw!==$('auPw2').value)return auFail('Las contraseñas no coinciden.')}
  try{const pr=await OLN.auth(auM,key,nm,pw),us=US();if(pr&&pr.n)key=acctKey(pr.n);us[key]=Object.assign({},us[key]||{},{n:(pr&&pr.n)||nm,s:'',h:'',c:(us[key]&&us[key].c)||Date.now()});localStorage.setItem('parchis_users',JSON.stringify(us));
   if(pr&&pr.ls){try{const L=JSON.parse(pr.ls);Object.keys(L).forEach(k=>{localStorage.setItem('u:'+key+':'+k,L[k]);localStorage.removeItem('u:'+key+':'+k+'_s')})}catch(e){}}if(pr&&pr.ts)localStorage.setItem('u:'+key+':parchis_sync',pr.ts);
   [['coins','c'],['gems','g'],['wins','w'],['played','p'],['bwins','bw'],['bplayed','bp']].forEach(([k,f])=>pr&&pr[f]!=null&&(localStorage.setItem('u:'+key+':parchis_'+k,pr[f]),localStorage.removeItem('u:'+key+':parchis_'+k+'_s')));
@@ -4735,7 +4735,7 @@ const RMGQ=[1,5,25,50,100,200,500,1000,2000];
 /* Vitrina de regalos: 4 categorías de 8. GIFTS sigue completo para reconocer regalos antiguos. */
 const RMGC=[['Detalles','Rosa,Chocolate,Helado,Pizza,Café,Globo,Brindis,Beso'],['Cariño','Osito,Ramo,Corazón brillante,Carta de amor,Fiesta,Estrella,Pastel,Fuego'],['Premium','Fuegos artificiales,Arcoíris,Medalla de oro,Anillo,Diamante,Trofeo,Corona,Unicornio'],['Lujo','Auto,Dragón,Cohete,Crucero,Castillo,Tragamonedas,Vía Láctea,Banco']].map(([n,l])=>({n,k:l.split(',').map(x=>GIFTS.findIndex(g=>g[1]===x)).filter(k=>k>=0)}));
 /* Comisión del creador: 10 gemas de cada 100 enviadas en regalos (10%) */
-let OWN=null;const ownerUid=async()=>{if(OWN)return OWN;try{const v=(await get(R('usernames/yaguiservice'))).val();if(v)OWN=v}catch(e){}return OWN},gCom=(t,to)=>(!OWN||OWN===me||OWN===to)?0:Math.floor(t/10);
+let OWN=null;const ownerUid=async()=>{if(OWN)return OWN;try{const v=(await get(R('usernames/yagui'))).val();if(v)OWN=v}catch(e){}return OWN},gCom=(t,to)=>(!OWN||OWN===me||OWN===to)?0:Math.floor(t/10);
 function rmGUsers(){const c=RC;if(!c)return[];const m={};Object.keys(c.pres||{}).forEach(u=>{if(u!==me)m[u]=String((c.pres[u]||{}).n||'Jugador')});Object.values(c.seats||{}).forEach(x=>{if(x&&x.u&&x.u!==me)m[x.u]=String(x.n||m[x.u]||'Jugador')});return Object.keys(m).map(u=>({u,n:m[u],s:Object.values(c.seats||{}).some(x=>x&&x.u===u)}))}
 function rmGEl(){let o=$('rmG');if(o)return o;o=document.createElement('div');o.id='rmG';document.body.appendChild(o);
  o.addEventListener('change',e=>{const c=RC,t=e.target;if(!c||!t||!t.matches||!t.matches('select[data-g="q"]'))return;c.gq=+t.value;rmGPaint()});
@@ -5025,7 +5025,7 @@ $('fxOv').addEventListener('keydown',e=>{if(e.key==='Enter'){if(e.target.id==='f
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.gh-nv');if(!b)return;const k=b.dataset.k;if(k==='friends'||k==='rank'||k==='chat'){e.stopPropagation();e.preventDefault();open(k==='rank'?'rk':k==='chat'?'dm':'fr')}},true);const toRecharge=()=>{const s=$('hShop');if(s)s.click();const go=()=>{const r=$('shRecharge');r&&r.click()};go();setTimeout(()=>{const t=$('topup');if(t&&t.classList.contains('hide'))go()},120)};
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.gh-plus,#sbal,#sgem');if(!t)return;e.stopPropagation();e.preventDefault();if(t.classList.contains('gh-plus'))toRecharge();else{const r=$('shRecharge');r&&r.click()}},true);
 
-const SVC_NAME='Yagui Service',SVC_KEY=acctKey(SVC_NAME);window.__svcName=SVC_NAME;window.__svcKey=SVC_KEY;
+const SVC_NAME='Yagui',SVC_KEY=acctKey(SVC_NAME);window.__svcName=SVC_NAME;window.__svcKey=SVC_KEY;
 window.__role=async()=>{if(!me)return{};try{let n='';try{n=(await get(R('users/'+me+'/n'))).val()||''}catch(e){}const sv=!!n&&acctKey(n)===SVC_KEY;return{owner:sv,admin:sv,service:sv,ownerExists:true}}catch(e){return{}}};
 window.__isAdmin=async()=>!!((await __role()).admin);
 /* Registro/entrada más tolerante: si la base de datos rechaza la escritura/lectura del perfil, la cuenta igual funciona;
@@ -5036,7 +5036,7 @@ if(window.OLN&&au){const LOC=(key,n)=>n>1?key+'+'+n:key,MAXV=3,INUSE=e=>String((
    (el cliente no puede borrarlo). Entonces la cuenta nueva usa un correo alterno (nombre+2, nombre+3…) y el nombre queda libre otra vez. */
 const goneCheck=async(local)=>{let t=null,r=false;try{t=(await TO(createUserWithEmailAndPassword(au,'tmp'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'@yagui.game',Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)),15000)).user;r=!!(await TO(get(R('gone/'+local)),6000)).val()}catch(e){r=false}
  try{if(t)await deleteUser(t)}catch(e){try{await signOut(au)}catch(e2){}}return r};
-OLN.auth=async(m,key,nm,pw)=>{if(m==='up'&&(reserved(nm)||reserved(pw)))throw Object.assign(new Error('reserved'),{code:'reserved'});const E=document.getElementById('auErr');if(E)E.textContent='Conectando…';
+OLN.auth=async(m,key,nm,pw)=>{if(m==='up'&&((reserved(nm)&&key!==SVC_KEY)||reserved(pw)))throw Object.assign(new Error('reserved'),{code:'reserved'});const E=document.getElementById('auErr');if(E)E.textContent='Conectando…';
  if(m==='up'){let c=null,last=null;
   for(let n=1;n<=MAXV&&!c;n++){const loc=LOC(key,n),email=loc+'@yagui.game';
    try{c=await TO(createUserWithEmailAndPassword(au,email,pw),15000);c.__loc=loc}catch(e){
@@ -5321,7 +5321,7 @@ async function setFlags(k,p){await FB().set(R('flags/'+k),Object.assign(await fl
 async function logCmd(t){try{await FB().push(R('adminlog'),{u:FB().uid(),un:myName().slice(0,16),c:t.slice(0,200),ts:Date.now()})}catch(e){out('⚠ No se pudo registrar en el historial.','e')}}
 const num=(v,min)=>{const n=Math.floor(+v);if(!isFinite(n)||String(v).trim()===''||n<min||n>1e9)throw new Error('La cantidad debe ser un número entero entre '+min+' y 1.000.000.000.');return n};
 const tipo=t=>{t=norm(t);if(t==='monedas'||t==='dinero'||t==='moneda')return'c';if(t==='gemas'||t==='gema')return'g';throw new Error('Tipo inválido. Usa "monedas" o "gemas".')};
-const HELP=['PERMISOS','/yo','/admins','','VIP Y DISTINTIVOS','/vip <usuario>','/quitarvip <usuario>','/distintivos <usuario>','/verificar <usuario>','/quitarverificado <usuario>','/vips','/verificados','','ECONOMÍA','/dar monedas|gemas <usuario> <cantidad>','/quitar monedas|gemas <usuario> <cantidad>','/fijar monedas|gemas <usuario> <cantidad>','/daratodos monedas|gemas <cantidad>','/quitaratodos monedas|gemas <cantidad> confirmar','/fijaratodos monedas|gemas <cantidad> confirmar','/transferir monedas|gemas <de> <a> <cantidad>','','CUENTAS','/info <usuario>','/buscar <texto>','/usuarios','/conectados','/estadisticas','/top monedas|gemas|victorias|partidas [n]','/uid <usuario>','/quien <uid>','/recientes [n]','/inactivos [días]','/baneados','/expulsar <usuario>','/mensaje <usuario> <texto>','/banear <usuario>','/desbanear <usuario>','/reiniciar <usuario>','/eliminar <usuario> confirmar','','CUENTAS: TODAS (piden "confirmar")','/reiniciartodo confirmar','/eliminartodos confirmar','/desbaneartodos confirmar','','BANCO (solo Yagui Service)','/banco','/movimientos','/depositar monedas|gemas <cantidad>','/retirar monedas|gemas <cantidad>','','SERVIDOR','/mantenimiento on|off [mensaje]','/anuncio <mensaje>','/borraranuncio','/mensajetodos <texto>','/mensajevips <texto>','/estado','/salas','/sala <nombre|id>','/vaciarsala <nombre|id> confirmar','/cerrarsala <nombre|id>','/registro [n]','/limpiarregistro confirmar','/ayuda'].join('\n');
+const HELP=['PERMISOS','/yo','/admins','','VIP Y DISTINTIVOS','/vip <usuario>','/quitarvip <usuario>','/distintivos <usuario>','/verificar <usuario>','/quitarverificado <usuario>','/vips','/verificados','','ECONOMÍA','/dar monedas|gemas <usuario> <cantidad>','/quitar monedas|gemas <usuario> <cantidad>','/fijar monedas|gemas <usuario> <cantidad>','/daratodos monedas|gemas <cantidad>','/quitaratodos monedas|gemas <cantidad> confirmar','/fijaratodos monedas|gemas <cantidad> confirmar','/transferir monedas|gemas <de> <a> <cantidad>','','CUENTAS','/info <usuario>','/buscar <texto>','/usuarios','/conectados','/estadisticas','/top monedas|gemas|victorias|partidas [n]','/uid <usuario>','/quien <uid>','/recientes [n]','/inactivos [días]','/baneados','/expulsar <usuario>','/mensaje <usuario> <texto>','/banear <usuario>','/desbanear <usuario>','/reiniciar <usuario>','/eliminar <usuario> confirmar','','CUENTAS: TODAS (piden "confirmar")','/reiniciartodo confirmar','/eliminartodos confirmar','/desbaneartodos confirmar','','BANCO (solo Yagui)','/banco','/movimientos','/depositar monedas|gemas <cantidad>','/retirar monedas|gemas <cantidad>','','SERVIDOR','/mantenimiento on|off [mensaje]','/anuncio <mensaje>','/borraranuncio','/mensajetodos <texto>','/mensajevips <texto>','/estado','/salas','/sala <nombre|id>','/vaciarsala <nombre|id> confirmar','/cerrarsala <nombre|id>','/registro [n]','/limpiarregistro confirmar','/ayuda'].join('\n');
 const confirmar=(a,txt)=>{if(norm(a[a.length-1]||'')!=='confirmar'){out('⚠ '+txt+'\nPara ejecutarlo, escribe el mismo comando con "confirmar" al final.','m');return false}a.pop();return true};
 async function allUsers(){const U=(await getv('users'))||{},ow=await svcUid(),ad=ow?{[ow]:true}:{};return{U,ow,ad}}
 async function wipeAcc(uid,n){const k=fkey(n),fails=[];let fr=[];try{fr=Object.keys((await getv('fr/'+uid+'/list'))||{})}catch(e){}
@@ -5332,8 +5332,8 @@ async function wipeAcc(uid,n){const k=fkey(n),fails=[];let fr=[];try{fr=Object.k
  for(const p of ps){try{await FB().remove(R(p))}catch(e){fails.push(p)}}return fails}
 async function resetAcc(uid,n){await FB().set(R('users/'+uid),{n:n||'Jugador',c:5000,g:0,w:0,p:0,ts:Date.now()});await FB().push(R('grants/'+uid),{t:'resetall',n:0,ts:Date.now()})}
 const listFlag=async(k,t)=>{const F=(await getv('flags'))||{},{U}=await allUsers(),V=Object.values(U);const L=Object.keys(F).filter(x=>F[x]&&F[x][k]).map(x=>{const u=V.find(u=>u&&fkey(u.n)===x);return u?u.n:x});out(L.length?L.length+' '+t+':\n'+L.map(n=>'• '+n).join('\n'):'Nadie tiene ese estado.',L.length?'m':'');return 0};
-const ownerOnly=()=>{if(!ROLE.owner)throw new Error('Este comando es solo para Yagui Service.')};
-const SVC=window.__svcName||'Yagui Service',svcUid=async()=>{try{return await getv('usernames/'+norm(SVC))}catch(e){return null}};
+const ownerOnly=()=>{if(!ROLE.owner)throw new Error('Este comando es solo para Yagui.')};
+const SVC=window.__svcName||'Yagui',svcUid=async()=>{try{return await getv('usernames/'+norm(SVC))}catch(e){return null}};
 const CMD={
  async banco(){ownerOnly();const b=(await getv('bank'))||{},f=n=>(+n||0).toLocaleString('es');out(['BANCO DEL JUEGO','Presupuesto: '+f(b.c)+' monedas · '+f(b.g)+' gemas','Pagado a jugadores: '+f(b.pc)+' monedas · '+f(b.pg)+' gemas ('+f(b.n)+' premios)','Depositado: '+f(b.dc)+' monedas · '+f(b.dg)+' gemas','Perdido por jugadores: '+f(b.lc)+' monedas · '+f(b.lg)+' gemas','Comisión de regalos: '+f(b.kg)+' gemas','Retirado: '+f(b.wc)+' monedas · '+f(b.wg)+' gemas'].join('\n'),'c');return 0},
 
@@ -5365,8 +5365,8 @@ const CMD={
  async ayuda(){out(HELP,'c');return 0},
  async yo(){const me=FB().uid();out(['Cuenta: '+myName(),'UID: '+me,'Rol: '+SVC+' · administración total','Banco: acceso completo'].join('\n'),'c');return 0},
  async admins(){const u=await svcUid();out('🛡️ '+SVC+(u?'  ('+u+')':'  (aún no registrada)')+'\nEs la única cuenta con permisos de administración.');return 0},
- async quitaratodos(a){if(!confirmar(a,'Esto quita esa cantidad a TODAS las cuentas, excepto Yagui Service.'))return 0;if(a.length!==2)throw new Error('Uso: /quitaratodos monedas|gemas <cantidad> confirmar');const ty=tipo(a[0]),n=num(a[1],1),{U,ow}=await allUsers();let ok=0;for(const uid of Object.keys(U)){if(uid===ow)continue;try{await FB().push(R('grants/'+uid),{t:'t'+ty,n,ts:Date.now()});ok++}catch(e){}}out('✔ Se retirarán '+n+' '+(ty=='c'?'monedas':'gemas')+' a '+ok+' cuenta(s).','o');return 1},
- async fijaratodos(a){if(!confirmar(a,'Esto fija las monedas o gemas de TODAS las cuentas, excepto Yagui Service.'))return 0;if(a.length!==2)throw new Error('Uso: /fijaratodos monedas|gemas <cantidad> confirmar');const ty=tipo(a[0]),n=num(a[1],0),{U,ow}=await allUsers();let ok=0;for(const uid of Object.keys(U)){if(uid===ow)continue;try{await FB().push(R('grants/'+uid),{t:'s'+ty,n,ts:Date.now()});ok++}catch(e){}}out('✔ Se fijarán las '+(ty=='c'?'monedas':'gemas')+' en '+n+' para '+ok+' cuenta(s).','o');return 1},
+ async quitaratodos(a){if(!confirmar(a,'Esto quita esa cantidad a TODAS las cuentas, excepto Yagui.'))return 0;if(a.length!==2)throw new Error('Uso: /quitaratodos monedas|gemas <cantidad> confirmar');const ty=tipo(a[0]),n=num(a[1],1),{U,ow}=await allUsers();let ok=0;for(const uid of Object.keys(U)){if(uid===ow)continue;try{await FB().push(R('grants/'+uid),{t:'t'+ty,n,ts:Date.now()});ok++}catch(e){}}out('✔ Se retirarán '+n+' '+(ty=='c'?'monedas':'gemas')+' a '+ok+' cuenta(s).','o');return 1},
+ async fijaratodos(a){if(!confirmar(a,'Esto fija las monedas o gemas de TODAS las cuentas, excepto Yagui.'))return 0;if(a.length!==2)throw new Error('Uso: /fijaratodos monedas|gemas <cantidad> confirmar');const ty=tipo(a[0]),n=num(a[1],0),{U,ow}=await allUsers();let ok=0;for(const uid of Object.keys(U)){if(uid===ow)continue;try{await FB().push(R('grants/'+uid),{t:'s'+ty,n,ts:Date.now()});ok++}catch(e){}}out('✔ Se fijarán las '+(ty=='c'?'monedas':'gemas')+' en '+n+' para '+ok+' cuenta(s).','o');return 1},
  async transferir(a){if(a.length!==4)throw new Error('Uso: /transferir monedas|gemas <de> <a> <cantidad>');const ty=tipo(a[0]),d=await target(a[1]),q=await target(a[2]),n=num(a[3],1);if(d.uid===q.uid)throw new Error('El origen y el destino son la misma cuenta.');const u=(await getv('users/'+d.uid))||{},have=+u[ty]||0;if(have<n)throw new Error(d.n+' solo tiene '+have+' '+(ty=='c'?'monedas':'gemas')+' (último dato sincronizado).');await FB().push(R('grants/'+d.uid),{t:'t'+ty,n,ts:Date.now()});await FB().push(R('grants/'+q.uid),{t:ty,n,ts:Date.now()});out('✔ Transferencia de '+n+' '+(ty=='c'?'monedas':'gemas')+': '+d.n+' → '+q.n+' (se aplica al conectarse).','o');return 1},
  async inactivos(a){const dias=Math.min(365,Math.max(1,parseInt(a[0])||7)),{U}=await allUsers(),lim=Date.now()-dias*864e5,L=Object.values(U).filter(u=>u&&u.n&&u.ts&&u.ts<lim).sort((x,y)=>x.ts-y.ts).slice(0,60);out(L.length?'Cuentas sin sincronizar hace más de '+dias+' día(s) (hasta 60):\n'+L.map(u=>'• '+u.n+' — '+fmtD(u.ts)).join('\n'):'Ninguna cuenta lleva más de '+dias+' día(s) inactiva.',L.length?'m':'');return 0},
  async recientes(a){const n=Math.min(30,Math.max(1,parseInt(a[0])||10)),{U}=await allUsers(),L=Object.values(U).filter(u=>u&&u.n&&u.ts).sort((x,y)=>y.ts-x.ts).slice(0,n);out(L.length?L.map((u,i)=>(i+1)+'. '+u.n+' — '+fmtD(u.ts)).join('\n'):'Sin datos de actividad.','c');return 0},
@@ -5383,7 +5383,7 @@ const CMD={
  async quitar(a){const ty=tipo(a[0]),t=await target(a[1]),n=num(a[2],1);await FB().push(R('grants/'+t.uid),{t:'t'+ty,n,ts:Date.now()});out('✔ Se retirarán '+n+' '+(ty=='c'?'monedas':'gemas')+' a '+t.n+'.','o');return 1},
  async fijar(a){const ty=tipo(a[0]),t=await target(a[1]),n=num(a[2],0);await FB().push(R('grants/'+t.uid),{t:'s'+ty,n,ts:Date.now()});out('✔ Se fijarán las '+(ty=='c'?'monedas':'gemas')+' de '+t.n+' en '+n+'.','o');return 1},
  async info(a){const t=await target(a[0]),u=(await getv('users/'+t.uid))||{},f=await flagsOf(t.k),ow=await svcUid();let p=null;try{p=await getv('presence/'+t.uid)}catch(e){}const on=p&&p.on&&Date.now()-(+p.t||0)<90000;
-  out(['Usuario: '+t.n,'Monedas: '+(u.c==null?'—':u.c),'Gemas: '+(u.g==null?'—':u.g),'Victorias: '+(u.w==null?'—':u.w)+' de '+(u.p==null?'—':u.p),'Rol: '+(t.uid===ow?'Yagui Service · administración total':'Jugador')+(f.vip?' · VIP':'')+(f.ban?' · Suspendido':''),'Estado: '+(on?'● conectado':'○ desconectado'),'Última sincronización: '+(u.ts?fmtD(u.ts):'—')].join('\n'));return 0},
+  out(['Usuario: '+t.n,'Monedas: '+(u.c==null?'—':u.c),'Gemas: '+(u.g==null?'—':u.g),'Victorias: '+(u.w==null?'—':u.w)+' de '+(u.p==null?'—':u.p),'Rol: '+(t.uid===ow?'Yagui · administración total':'Jugador')+(f.vip?' · VIP':'')+(f.ban?' · Suspendido':''),'Estado: '+(on?'● conectado':'○ desconectado'),'Última sincronización: '+(u.ts?fmtD(u.ts):'—')].join('\n'));return 0},
  async usuarios(){const{M}=await __fbAdmin.users(),ks=Object.keys(M);if(!ks.length){out('No hay cuentas.');return 0}out(ks.length+' cuenta(s):','m');ks.slice(0,80).forEach(k=>{const m=M[k],f=m.f||{};out('• '+m.n+(f.a?' 👑':'')+(f.vip?' ⭐':'')+(f.ban?' ⛔':''))});return 0},
  async banear(a){const t=await target(a[0]),ow=await svcUid(),ad={};if(t.uid===ow||ad[t.uid]||t.uid===FB().uid())throw new Error('No se puede suspender a un administrador.');await setFlags(t.k,{ban:1});out('✔ '+t.n+' fue suspendido (se aplica la próxima vez que abra el juego).','o');return 1},
  async desbanear(a){const t=await target(a[0]);await setFlags(t.k,{ban:0});out('✔ '+t.n+' ya no está suspendido.','o');return 1},
@@ -5464,13 +5464,13 @@ let first=1;
 window.__devOpen=async()=>{await refreshRole(true);if(!ROLE.admin){try{showToast('Acceso solo para administradores')}catch(e){}return}
  $('csBk').hidden=!ROLE.owner;
  const s=$('set');if(s)s.classList.add('hide');const p=$('prof');if(p)p.classList.add('hide');
- $('csT').textContent=ROLE.owner?'CONSOLA DE YAGUI SERVICE':'CONSOLA DE ADMINISTRACIÓN';C.classList.remove('hide');
+ $('csT').textContent=ROLE.owner?'CONSOLA DE YAGUI':'CONSOLA DE ADMINISTRACIÓN';C.classList.remove('hide');
  if(first){first=0;out('Consola lista. Escribe /ayuda para ver los comandos.','c')}setTimeout(()=>IN.focus(),50)};
 const sd=$('sDev');if(sd)sd.onclick=window.__devOpen;
 /* ---------- perfil del creador ---------- */
 const P=$('prof');
 async function ownerProf(){await refreshRole();P.classList.toggle('own',!!ROLE.owner);if(!ROLE.owner)return;const b=P.querySelector('.box');
- if(!$('ownBan')){const d=document.createElement('div');d.id='ownBan';d.innerHTML=window.__royal?__royal.banner('own'):'<div class="cr">👑</div><b>YAGUI SERVICE</b><small>ADMINISTRACIÓN TOTAL</small>';b.insertBefore(d,b.firstChild);
+ if(!$('ownBan')){const d=document.createElement('div');d.id='ownBan';d.innerHTML=window.__royal?__royal.banner('own'):'<div class="cr">👑</div><b>YAGUI</b><small>ADMINISTRACIÓN TOTAL</small>';b.insertBefore(d,b.firstChild);
   const x=$('pfX'),k=document.createElement('button');k.className='btn gold';k.id='ownCons';k.textContent='🛠️ Abrir consola';k.onclick=window.__devOpen;b.insertBefore(k,x)}}
 if(P)new MutationObserver(()=>{if(!P.classList.contains('hide'))ownerProf()}).observe(P,{attributes:true,attributeFilter:['class']});
 /* ---------- anuncios ---------- */
@@ -9370,8 +9370,8 @@ html body #rvOv:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7) .
 if(!add()){const o=new MutationObserver(()=>{if(add())o.disconnect()});o.observe(document.body,{childList:true})}})();</script>
 <script id="god-js">window.__god=()=>{try{return!!(window.__royal&&__royal.isMe())}catch(e){return false}};</script>
 <script id="royal-js">(()=>{
-const NAME='Yagui Service';let U=0;
-const K=()=>{try{return acctKey(NAME)}catch(e){return'yagui_service'}};
+const NAME='Yagui';let U=0;
+const K=()=>{try{return acctKey(NAME)}catch(e){return'yagui'}};
 const is=n=>{try{return!!n&&acctKey(n)===K()}catch(e){return false}};
 const isMe=()=>{try{const n=(US()[SES]||{}).n||SES||'';return is(n)||is(SES)}catch(e){return false}};
 function crown(){const i='rc'+(++U);return'<svg viewBox="0 0 120 92" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+i+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ffc928"/><stop offset="1" stop-color="#a86a00"/></linearGradient><linearGradient id="'+i+'v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3122e"/><stop offset="1" stop-color="#4a0615"/></linearGradient></defs>'
@@ -9383,7 +9383,7 @@ function crown(){const i='rc'+(++U);return'<svg viewBox="0 0 120 92" xmlns="http
 +'<g fill="url(#'+i+'g)" stroke="#7a4a00" stroke-width="1.6"><circle cx="7" cy="26" r="5"/><circle cx="48" cy="14" r="5.5"/><circle cx="72" cy="14" r="5.5"/><circle cx="113" cy="26" r="5"/></g>'
 +'<path d="M60,4 L65,14 L60,24 L55,14Z" fill="#fff" stroke="#7a4a00" stroke-width="1.4"/><path d="M60,4 L65,14 L60,14Z" fill="#9cecff"/></svg>'}
 function banner(kind){let sp='';for(let i=0;i<10;i++)sp+='<i class="rx-sp" style="left:'+(5+i*9.8)+'%;top:'+((i*37)%70+8)+'%;animation-delay:'+((i*.37)%2.4).toFixed(2)+'s"></i>';
-return'<div class="rx-ban rx-'+kind+'"><div class="rx-rays"></div>'+sp+'<div class="rx-crown">'+crown()+'</div><div class="rx-ttl">YAGUI SERVICE</div><div class="rx-orn"><i></i><span>✦ SOBERANO DEL REINO ✦</span><i></i></div><div class="rx-sub">'+(kind==='own'?'ADMINISTRACIÓN TOTAL':'CUENTA OFICIAL DEL REINO')+'</div></div>'}
+return'<div class="rx-ban rx-'+kind+'"><div class="rx-rays"></div>'+sp+'<div class="rx-crown">'+crown()+'</div><div class="rx-ttl">YAGUI</div><div class="rx-orn"><i></i><span>✦ SOBERANO DEL REINO ✦</span><i></i></div><div class="rx-sub">'+(kind==='own'?'ADMINISTRACIÓN TOTAL':'CUENTA OFICIAL DEL REINO')+'</div></div>'}
 window.__royalPx=d=>{const B=document.getElementById('pxB');if(!B)return;const r=!!(d&&d.n&&is(d.n));B.classList.toggle('royal',r);if(!r)return;const h=B.querySelector('.fx-h');if(h){const t=h.querySelector('b');if(t)t.textContent='PERFIL REAL';h.insertAdjacentHTML('afterend',banner('px'))}const rk=B.querySelector('.px-rank b');if(rk)rk.textContent='Soberano del reino'};
 function rider(c){const i='kr'+(++U);
 return'<svg viewBox="0 -20 230 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>'
@@ -9419,7 +9419,7 @@ function entrance(){if(document.getElementById('knOv'))return;
  const o=document.createElement('div');o.id='knOv';if(rm)o.className='kn-rm';
  let sp='',gd='';for(let i=0;i<16;i++){const a=i*22.5+(i%2?8:0),d=70+((i*29)%60);sp+='<b class="kn-sp" style="--a:'+a+'deg;--d:'+d+'px"></b>'}
  for(let i=0;i<22;i++)gd+='<i class="kn-gd" style="left:'+((i*47)%100)+'%;animation-delay:'+(1.4+((i*13)%10)/10).toFixed(1)+'s;--s:'+(6+(i%4)*2)+'px"></i>';
- o.innerHTML=gd+'<div class="kn-st"><div class="kn-r kn-L"><div class="kn-b"><div class="kn-t">'+rider(L)+'</div></div></div><div class="kn-r kn-R"><div class="kn-b"><div class="kn-t">'+rider(R)+'</div></div></div><div class="kn-ex"><i class="kn-fl"></i><i class="kn-ring"></i><i class="kn-ring r2"></i>'+sp+'</div><div class="kn-gr"></div><div class="kn-bn"><div class="kn-bc">'+crown()+'</div><div class="kn-t1">SU MAJESTAD</div><div class="kn-t2">YAGUI SERVICE</div><div class="kn-t3">ha entrado a la sala</div></div></div>';
+ o.innerHTML=gd+'<div class="kn-st"><div class="kn-r kn-L"><div class="kn-b"><div class="kn-t">'+rider(L)+'</div></div></div><div class="kn-r kn-R"><div class="kn-b"><div class="kn-t">'+rider(R)+'</div></div></div><div class="kn-ex"><i class="kn-fl"></i><i class="kn-ring"></i><i class="kn-ring r2"></i>'+sp+'</div><div class="kn-gr"></div><div class="kn-bn"><div class="kn-bc">'+crown()+'</div><div class="kn-t1">SU MAJESTAD</div><div class="kn-t2">YAGUI</div><div class="kn-t3">ha entrado a la sala</div></div></div>';
  document.body.appendChild(o);setTimeout(()=>{try{o.remove()}catch(e){}},4400)}
 window.__royal={crown,banner,rider,entrance,is,isMe};
 })();</script>
