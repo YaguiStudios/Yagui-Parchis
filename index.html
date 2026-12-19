@@ -10518,6 +10518,7 @@ function tabs(id,items,pick){const w=el('div',id,'yo-tabs');items.forEach(([v,k]
 .yxrk svg{width:24px;height:24px}
 .yxrk i{display:none;position:absolute;top:-8px;right:-4px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;border:2px solid #fff;background:#e5231a;color:#fff;font:900 12px/18px system-ui;font-style:normal;text-align:center;text-shadow:none}
 .yxrk i.on{display:block}
+#yxS .yxf{flex:none;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px))}#yxS .yxf:empty{display:none}
 #yxSea{display:none;position:fixed;z-index:9;top:calc(env(safe-area-inset-top,0px) + 54px);right:14px;width:40px;height:40px;place-items:center;padding:0;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 28%,#fff6b0,#ffc21a 48%,#f08a00);color:#4a2600;box-shadow:0 0 0 2px #b36200,0 4px 12px rgba(31,2,3,.55),0 0 14px rgba(255,200,60,.55);cursor:pointer}
 #yxSea.on{display:grid}#yxSea svg{width:22px;height:22px}#yxSea:active{transform:scale(.93)}
 #yxSea i{display:none;position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:9px;border:2px solid #fff;background:#e5231a;color:#fff;font:900 10px/14px system-ui;font-style:normal;text-align:center}
@@ -10587,6 +10588,49 @@ function tabs(id,items,pick){const w=el('div',id,'yo-tabs');items.forEach(([v,k]
 .yxfe{margin:8px 0 18px;padding:12px;border-radius:14px;background:#0003;border:1px solid #ffffff22;text-align:center}.yxfe b{display:block;font:800 13.5px Rubik,system-ui;color:#ffe58a}.yxfe small{display:block;margin-top:5px;font-size:12px;line-height:1.4;opacity:.92}
 .yxbn .yxcdw{text-align:center}
 </style>
+<style id="yx-polish">
+/* Temporada: mismo estilo de juego real que el inicio (terciopelo rojo, marcos y botones dorados con relieve) */
+#yxS,#yxR{background:radial-gradient(120% 80% at 50% 0%,rgba(140,18,34,.78),rgba(22,2,4,.95))}
+#yxS .yxc{border:3px solid #f5c542;border-radius:28px;background:radial-gradient(circle at 50% -10%,#ff6a5e33,transparent 55%),linear-gradient(180deg,#8f1230,#5c0a14 45%,#2c040a);box-shadow:0 0 0 3px #3b0509,0 0 0 5px #b07a12,0 22px 44px #000b,inset 0 0 46px #0009,inset 0 2px 0 #ffffff40}
+#yxS .yxh{margin:0 16px 10px;padding:14px 0 8px;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,transparent,#e0b24a,transparent) 1}
+#yxS .yxh b{display:flex;align-items:center;gap:8px;font:900 22px/1 Rubik,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(#fff6b0,#ffc83d 58%,#d98a00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #3b0509);text-shadow:none}
+#yxS .yxh b svg{width:26px;height:26px;color:#ffc83d;fill:currentColor;-webkit-text-fill-color:#ffc83d}
+#yxS .yxx{width:38px;height:38px;border:2px solid #fff3b8;background:radial-gradient(circle at 35% 28%,#fff6b0,#ffc21a 50%,#d98a00);color:#4a2600;box-shadow:0 3px 0 #7a4a00,0 5px 8px #0006}
+#yxS .yxx:active{transform:translateY(2px);box-shadow:0 1px 0 #7a4a00}
+#yxS .yxt{margin:0 14px 12px;padding:4px;gap:4px;border-radius:18px;border:2px solid #0008;background:#00000066;box-shadow:inset 0 3px 8px #000a,0 1px 0 #ffffff22;overflow-x:auto}
+#yxS .yxt button{flex:1;min-width:0;height:38px;padding:0 8px;border:2px solid transparent;border-radius:14px;background:transparent;color:#f8cfa0;font:800 13px/34px Rubik,system-ui,sans-serif;transition:transform .08s}
+#yxS .yxt button.on,#yxS .yxsb button.on{border-color:#fff0b0;color:#3a1d00;text-shadow:0 1px 0 #fff7;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.1) 49%,rgba(255,255,255,0) 51%),linear-gradient(#ffe27a,#f5b800 48%,#d89000 52%,#a86a00);box-shadow:0 3px 0 #6e4300,0 5px 8px #0006}
+#yxS .yxb{padding:2px 14px 16px;scrollbar-width:thin;scrollbar-color:#e0b24a66 transparent}
+#yxS .yxb h3{color:#ffe58a;text-shadow:0 2px 0 #3b0509;font:900 16px/1.2 Rubik,system-ui,sans-serif}
+#yxS .yxb p.s{color:#ffd9d2;opacity:1}
+#yxS .yxsh{margin:18px 0 10px}
+#yxS .yxsh b{display:flex;align-items:center;justify-content:center;gap:10px;color:#ffe58a;text-shadow:0 2px 0 #3b0509;font:900 15px/1.2 Rubik,system-ui,sans-serif;letter-spacing:.04em}
+#yxS .yxsh b::before,#yxS .yxsh b::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e0b24a)}
+#yxS .yxsh b::after{transform:scaleX(-1)}
+#yxS .yxsh small{color:#ffd9d2}
+#yxS .yxbar{height:18px;margin:8px 0 10px;border-radius:12px;border:2px solid #e0b24a88;background:#1b0306;box-shadow:inset 0 3px 6px #000c,0 1px 0 #ffffff22}
+#yxS .yxbar i{position:relative;border-radius:10px;background:linear-gradient(#fff0a0,#ffc21a 50%,#e08a00);box-shadow:0 0 12px #ffc21aaa}
+#yxS .yxbar i::after{content:"";position:absolute;left:6px;right:6px;top:2px;height:4px;border-radius:4px;background:#fff8}
+#yxS .yxr,#yxS .yxmc,#yxS .yxgr>div,#yxS .yxst>div,#yxS .yxfe{border:2px solid #f5c54255;border-radius:16px;background:linear-gradient(180deg,#ffffff22,#ffffff08 40%,#0000),#42081a;box-shadow:0 3px 0 #1d0205,inset 0 1px 0 #ffffff33}
+#yxS .yxr.ok,#yxS .yxmc.ok{border-color:#ffd54a;background:linear-gradient(180deg,#ffe27a40,#ffb80018 45%,#0000),#5a1608;box-shadow:0 3px 0 #1d0205,0 0 14px #ffc21a55,inset 0 1px 0 #fff5}
+#yxS .yxr.dn,#yxS .yxmc.dn,#yxS .yxgr>div.dn{opacity:.6}
+#yxS .yxr .n{width:38px;height:38px;border:2px solid #fff3b8;background:radial-gradient(circle at 35% 28%,#fff6b0,#ffc21a 50%,#c98100);color:#4a2600;box-shadow:0 2px 0 #7a4a00;font:900 15px/1 Rubik,system-ui,sans-serif;text-shadow:0 1px 0 #fff6}
+#yxS .yxr .t{font-size:13.5px}
+#yxS .yxbtn{padding:10px 15px;border:2.5px solid #fff0b0;border-radius:14px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.1) 49%,rgba(255,255,255,0) 51%),linear-gradient(#ffe27a,#f5b800 48%,#d89000 52%,#a86a00);color:#3a1d00;text-shadow:0 1px 0 #fff7;font:900 13px/1 Rubik,system-ui,sans-serif;box-shadow:0 4px 0 #6e4300,0 7px 10px #0007}
+#yxS .yxbtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #6e4300,0 2px 4px #0007}
+#yxS .yxbtn.g{border-color:#ffb3b6;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.05) 49%,rgba(255,255,255,0) 51%),linear-gradient(#f0585e,#c1181f 50%,#8e0d12);color:#fff;text-shadow:0 2px 0 #4a0508;box-shadow:0 4px 0 #3b0509,0 7px 10px #0007}
+#yxS .yxbtn:disabled{opacity:.55;filter:grayscale(.7);box-shadow:0 2px 0 #3b2a10}
+#yxS .yxbtn.yxw,#yxS .yxbtn[style*="100%"]{font-size:14.5px;padding:13px 15px}
+#yxS .yxsb{padding:2px 0 12px}
+#yxS .yxsb button{border:2px solid #f5c54244;border-radius:14px;background:#00000066;color:#f8cfa0;box-shadow:inset 0 2px 5px #000a}
+#yxS .yxin{border:2px solid #f5c54266;background:#1b0306;box-shadow:inset 0 3px 6px #000c}
+#yxS .yxin:focus{outline:0;border-color:#ffd54a;box-shadow:inset 0 3px 6px #000c,0 0 10px #ffc21a88}
+#yxS .yxch{border:2px solid #f5c54244;background:#1b0306;box-shadow:inset 0 3px 6px #000c}
+#yxS .yxst b{color:#ffe58a;text-shadow:0 2px 0 #3b0509}
+#yxS .yxf{padding-top:4px}
+#yxR .yxrv{border:4px solid #f5c542;border-radius:28px;background:radial-gradient(circle at 50% 0%,#ff6a5e44,transparent 60%),linear-gradient(180deg,#8f1230,#3a050b);box-shadow:0 0 0 3px #3b0509,0 0 0 5px #b07a12,0 0 40px #ffc21a66,inset 0 2px 0 #ffffff40}
+#yxR .yxbtn{padding:12px 24px;border:2.5px solid #fff0b0;border-radius:14px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.1) 49%,rgba(255,255,255,0) 51%),linear-gradient(#ffe27a,#f5b800 48%,#d89000 52%,#a86a00);color:#3a1d00;font:900 15px/1 Rubik,system-ui,sans-serif;box-shadow:0 4px 0 #6e4300,0 7px 10px #0007}
+</style>
 <script id="yxs-js">(()=>{try{
 if(typeof SES==='undefined'||!SES||typeof LS==='undefined')return;
 const D=document,$=id=>D.getElementById(id),esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -10615,14 +10659,14 @@ const DK={'ev-nav':'Dado navideño','ev-san':'Dado corazón','ev-hal':'Dado embr
 const CH={b:['','bronce'],s:['','plata'],o:['','oro']};
 const M=(a,b,c,d,e,f,g)=>[{k:'play',n:a,r:{g:5}},{k:'win',n:b,r:{ch:'s'}},{k:'cap',n:c,r:{g:10,f:d.f}},{k:'win',n:e,r:d},{k:'goal',n:f,r:{g:8}},{k:'dbl',n:g,r:{g:6}},{k:'play',n:a*3,r:{ch:'o'}}];
 const EVS=[
- {id:'inv26',n:'Festival de Luces',th:'luz',a:'2026-12-06',b:'2026-12-20',gp:{g:20,ch:'s'},m:M(4,2,6,{g:12,f:'luz',t:'luz',ch:'s'},5,4,3)},
- {id:'nav26',n:'Navidad dorada',th:'nav',a:'2026-12-15',b:'2027-01-06',gp:{g:30,ch:'o'},m:M(5,3,10,{d:'ev-nav',t:'noel',ch:'o'},8,5,4).map((x,i)=>i==2?{k:'cap',n:10,r:{g:10,f:'nav'}}:i==3?{k:'win',n:10,r:{d:'ev-nav',t:'noel',ch:'o'}}:x)},
- {id:'ano27',n:'Fiesta de Año Nuevo',th:'fes',a:'2026-12-26',b:'2027-01-02',gp:{g:25,ch:'o'},m:M(4,3,8,{g:12,f:'ano',t:'ano',ch:'s'},6,4,3)},
- {id:'san27',n:'Semana del amor',th:'san',a:'2027-02-10',b:'2027-02-16',gp:{g:25,ch:'o'},m:M(4,2,8,{d:'ev-san',t:'cor',ch:'o'},6,4,3).map((x,i)=>i==2?{k:'cap',n:8,r:{g:10,f:'san'}}:i==3?{k:'win',n:6,r:{d:'ev-san',t:'cor',ch:'o'}}:x)},
- {id:'car27',n:'Gran Carnaval',th:'car',a:'2027-02-17',b:'2027-02-28',gp:{g:30,ch:'o'},m:M(5,3,10,{g:15,f:'car',t:'car',ch:'s'},7,5,4)},
- {id:'ver27',n:'Verano Yagui',th:'ver',a:'2027-06-15',b:'2027-07-15',gp:{g:35,ch:'o'},m:M(6,4,12,{g:15,f:'sol',t:'sol',ch:'s'},8,6,5)},
- {id:'ani27',n:'Aniversario Yagui',th:'fes',a:'2027-09-01',b:'2027-09-12',gp:{g:40,ch:'o'},m:M(6,4,12,{g:20,f:'ani',t:'ani',ch:'o'},8,6,5)},
- {id:'hal27',n:'Noche de brujas',th:'hal',a:'2027-10-24',b:'2027-11-02',gp:{g:30,ch:'o'},m:M(5,3,10,{d:'ev-hal',t:'bru',ch:'o'},8,5,4).map((x,i)=>i==2?{k:'cap',n:10,r:{g:10,f:'hal'}}:i==3?{k:'win',n:10,r:{d:'ev-hal',t:'bru',ch:'o'}}:x)}];
+ {id:'inv26',n:'Festival de Luces',th:'luz',a:'2026-12-06',b:'2026-12-28',gp:{g:20,ch:'s'},m:[]},
+ {id:'nav26',n:'Navidad dorada',th:'nav',a:'2026-12-15',b:'2027-01-10',gp:{g:30,ch:'o'},m:[]},
+ {id:'ano27',n:'Fiesta de Año Nuevo',th:'fes',a:'2026-12-26',b:'2027-01-05',gp:{g:25,ch:'o'},m:[]},
+ {id:'san27',n:'Semana del amor',th:'san',a:'2027-02-08',b:'2027-02-17',gp:{g:25,ch:'o'},m:[]},
+ {id:'car27',n:'Gran Carnaval',th:'car',a:'2027-02-19',b:'2027-03-04',gp:{g:30,ch:'o'},m:[]},
+ {id:'ver27',n:'Verano Yagui',th:'ver',a:'2027-06-10',b:'2027-07-25',gp:{g:35,ch:'o'},m:[]},
+ {id:'ani27',n:'Aniversario Yagui',th:'fes',a:'2027-08-30',b:'2027-09-15',gp:{g:40,ch:'o'},m:[]},
+ {id:'hal27',n:'Noche de brujas',th:'hal',a:'2027-10-20',b:'2027-11-05',gp:{g:30,ch:'o'},m:[]}];
 const TH={
  nav:{c:['#1f7a3a','#7e0b0e'],ac:'#ffe58a',tg:'Nieve, regalos y luces doradas',lo:'El taller de Santa se llenó de dados dorados. Juega, captura y gana para llenar el árbol de regalos.',g:'<path d="M32 6l16 22H38l14 18H12l14-18H16z" fill="#2fb457" stroke="#0e5a25" stroke-width="2"/><rect x="28" y="46" width="8" height="10" fill="#8a4b1c"/><path d="M32 2l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5z" fill="#ffd45a"/>',p:'<circle cx="6" cy="6" r="4" fill="#fff"/>'},
  luz:{c:['#1b5fa8','#0a2a55'],ac:'#bff0ff',tg:'Faroles y destellos de invierno',lo:'Miles de farolitos se encienden en la plaza. Cada victoria enciende una luz más.',g:'<path d="M32 6l5 14 15 1-12 9 4 15-12-9-12 9 4-15-12-9 15-1z" fill="#fff6b0" stroke="#e0a800" stroke-width="2"/>',p:'<path d="M6 0l1.5 4.5L12 6 7.5 7.5 6 12 4.5 7.5 0 6l4.5-1.5z" fill="#fff6b0"/>'},
@@ -10648,11 +10692,11 @@ const endM=()=>{const d=new Date();return Math.max(0,Math.ceil((new Date(d.getFu
 const add=(a,k)=>{if(k&&!S[a].includes(k))S[a].push(k)};
 function give(r){if(r.g)A({t:'g',n:r.g});if(r.c)A({t:'c',n:r.c});if(r.ch)S.ch[r.ch]=(S.ch[r.ch]||0)+1;add('tt',r.t);add('ff',r.f);add('dd',r.d)}
 const rwTxt=r=>[r.g?'+'+r.g+' '+I.gem:'',r.c?'+'+r.c.toLocaleString('es')+' '+I.coin:'',r.ch?chIc(r.ch)+' Cofre '+CH[r.ch][1]:'',r.t?I.tag+' '+TT[r.t].n:'',r.f?I.frame+' Marco '+FR[r.f].n:'',r.d?I.dice+' '+DK[r.d]:''].filter(Boolean).join(' &nbsp;·&nbsp; ');
-const claimables=()=>{let n=0;for(let l=1;l<=lvl();l++)if(!S.cl.includes(l))n++;actAll().forEach(E=>{const p=S.e[E.id]||{};E.m.forEach((m,i)=>{if((p[m.k]||0)>=m.n&&!(p.cl||[]).includes(i))n++});if(!p.gp&&(p.cl||[]).length>=E.m.length)n++;if((S.db||{})[E.id]!==td())n++});return n+S.ch.b+S.ch.s+S.ch.o};
+const claimables=()=>{let n=0;for(let l=1;l<=lvl();l++)if(!S.cl.includes(l))n++;actAll().forEach(E=>{const p=S.e[E.id]||{};E.m.forEach((m,i)=>{if((p[m.k]||0)>=m.n&&!(p.cl||[]).includes(i))n++});if(E.m.length&&!p.gp&&(p.cl||[]).length>=E.m.length)n++;if((S.db||{})[E.id]!==td())n++});return n+S.ch.b+S.ch.s+S.ch.o};
 /* ---------- aplicar perfil: marco, título y dado ---------- */
 function applyEq(){try{const h=$('home');if(!h)return;let r=$('yxRing');if(!r){r=D.createElement('div');r.id='yxRing';h.appendChild(r)}
  const f=FR[S.eq.f];if(f&&S.ff.includes(S.eq.f)){r.style.setProperty('--c',f.c);r.style.display='block'}else r.style.display='none';
- const nm=h.querySelector('.gh-name');if(nm&&nm.parentNode){let t=nm.parentNode.querySelector('.yxTi');if(!t){t=D.createElement('small');t.className='yxTi';nm.after(t)}const k=TT[S.eq.t];t.textContent=k&&S.tt.includes(S.eq.t)?k.n:''}}catch(e){}}
+ const nm=h.querySelector('.gh-name');if(nm&&nm.parentNode){let t=nm.parentNode.querySelector('.yxTi');if(!t){t=D.createElement('small');t.className='yxTi';nm.after(t)}const k=TT[S.eq.t];t.textContent=k&&S.tt.includes(S.eq.t)?k.n:'';advBd(nm)}}catch(e){}}
 const K=window.__dk;if(K&&K.mine){const m0=K.mine;K.mine=()=>{const d=S.eq.d;return d&&S.dd.includes(d)?d:m0()}}
 /* ---------- XP y progreso por evento ---------- */
 function onEv(k){const b=lvl(),x=XP[k];if(!x)return;S.sid!==sid()&&(S.sid=sid(),S.xp=0,S.cl=[]);S.xp+=x;
@@ -10674,14 +10718,21 @@ async function leaveClan(){const f=await fbl(),id=S.cid,s=(await f.d.get(f.R('cl
  const ks=Object.keys(m);if(!ks.length){await f.d.remove(f.R('clans/'+id));s.k&&await f.d.remove(f.R('clannames/'+s.k));await f.d.remove(f.R('clanchat/'+id))}else if(s.o===f.uid){ks.sort((a,b)=>(m[a].t||0)-(m[b].t||0));await f.d.set(f.R('clans/'+id+'/o'),ks[0])}S.cid='';sv()}
 /* ---------- interfaz ---------- */
 let tab='p',cu=null,wu=null;const stopC=()=>{try{cu&&cu()}catch(e){}cu=null},stopW=()=>{try{wu&&wu()}catch(e){}wu=null};
-const root=D.createElement('div');root.id='yxS';root.innerHTML='<div class="yxc" role="dialog" aria-modal="true" aria-label="Temporada"><div class="yxh"><b>'+I.trophy+' Temporada</b><button class="yxx" data-a="x" aria-label="Cerrar">'+I.close+'</button></div><div class="yxt" id="yxT"></div><div class="yxb" id="yxB"></div></div>';D.body.appendChild(root);
+const root=D.createElement('div');root.id='yxS';root.innerHTML='<div class="yxc" role="dialog" aria-modal="true" aria-label="Temporada"><div class="yxh"><b>'+I.trophy+' Temporada</b><button class="yxx" data-a="x" aria-label="Cerrar">'+I.close+'</button></div><div class="yxt" id="yxT"></div><div class="yxb" id="yxB"></div><div class="yxf" id="yxF"></div></div>';D.body.appendChild(root);
 const rev=D.createElement('div');rev.id='yxR';D.body.appendChild(rev);
-const TABS=[['p','Pase'],['k','Cofres'],['e','Eventos'],['c','Clan'],['v','En vivo'],['u','Perfil']];
+const TABS=[['p','Pase'],['e','Eventos'],['c','Clan'],['u','Colección']];let passAll=false;
 const bd=()=>$('yxB');
-function paint(){$('yxT').innerHTML=TABS.map(t=>'<button data-a="t" data-k="'+t[0]+'" class="'+(t[0]==tab?'on':'')+'">'+t[1]+'</button>').join('');stopC();if(tab!='v')stopW();({p:vPass,k:vChest,e:vEvent,c:vClan,v:vLive,u:vProf})[tab]()}
-function vPass(){const l=lvl(),inL=S.xp%PX,n=PASS.reduce((a,r,i)=>a+(i<l&&!S.cl.includes(i+1)?1:0),0);
- bd().innerHTML='<h3>Pase de temporada · nivel '+l+' de '+LV+'</h3><p class="s">Gana XP jugando: partida +10, victoria +40, ficha capturada +8. Termina en '+endM()+' días; los cofres y cosméticos te los quedas.</p><div class="yxbar"><i style="width:'+(l>=LV?100:inL/PX*100)+'%"></i></div>'+(n?'<button class="yxbtn" data-a="pa" style="width:100%;margin-bottom:8px">Reclamar todo ('+n+')</button>':'')+
- PASS.map((r,i)=>{const L=i+1,ok=L<=l,cl=S.cl.includes(L);return'<div class="yxr '+(cl?'dn':ok?'ok':'')+'"><span class="n">'+L+'</span><span class="t">'+rwTxt(r)+'</span>'+(cl?'<span>'+I.check+'</span>':'<button class="yxbtn" data-a="pc" data-l="'+L+'"'+(ok?'':' disabled')+'>'+(ok?'Reclamar':I.lock)+'</button>')+'</div>'}).join('')}
+function paint(){$('yxT').innerHTML=TABS.map(t=>'<button data-a="t" data-k="'+t[0]+'" class="'+(t[0]==tab?'on':'')+'">'+t[1]+'</button>').join('');stopC();if(tab!='v')stopW();const F=$('yxF');if(F)F.innerHTML=tab=='c'?'<button class="yxbtn g" data-a="t" data-k="v" style="width:100%">Ver partidas en vivo</button>':tab=='v'?'<button class="yxbtn g" data-a="t" data-k="c" style="width:100%">‹ Volver al clan</button>':'';({p:vPass,e:vEvent,c:vClan,v:vLive,u:vProf})[tab]()}
+function vPass(){const l=lvl(),inL=S.xp%PX,cl=[],lk=[];
+ PASS.forEach((r,i)=>{const L=i+1;if(S.cl.includes(L))return;(L<=l?cl:lk).push(i)});
+ const n=cl.length,row=i=>{const r=PASS[i],L=i+1,ok=L<=l,dn=S.cl.includes(L);return'<div class="yxr '+(dn?'dn':ok?'ok':'')+'"><span class="n">'+L+'</span><span class="t">'+rwTxt(r)+'</span>'+(dn?'<span>'+I.check+'</span>':'<button class="yxbtn" data-a="pc" data-l="'+L+'"'+(ok?'':' disabled')+'>'+(ok?'Reclamar':I.lock)+'</button>')+'</div>'},
+ vis=passAll?PASS.map((r,i)=>i):cl.concat(lk).slice(0,3),
+ ch=Object.keys(CH).filter(t=>S.ch[t]);
+ bd().innerHTML='<div class="yxsh"><b>Nivel '+l+' de '+LV+'</b><small>Termina en '+endM()+' días</small></div><div class="yxbar"><i style="width:'+(l>=LV?100:inL/PX*100)+'%"></i></div><p class="s">XP: partida +10 · victoria +40 · captura +8</p>'+
+ (n?'<button class="yxbtn" data-a="pa" style="width:100%;margin-bottom:8px">Reclamar todo ('+n+')</button>':'')+
+ hd(passAll?'Todos los premios':'Próximos premios')+vis.map(row).join('')+
+ '<button class="yxbtn g" data-a="pt" style="width:100%;margin:8px 0 4px">'+(passAll?'Ver menos':'Ver los '+LV+' niveles')+'</button>'+
+ hd('Mis cofres')+(ch.length?ch.map(t=>'<div class="yxr"><span class="n">'+chIc(t,24)+'</span><span class="t"><b>Cofre de '+CH[t][1]+'</b><small>Tienes '+S.ch[t]+'</small></span><button class="yxbtn" data-a="oc" data-t="'+t+'">Abrir</button></div>').join(''):'<p class="s">Aún no tienes cofres. Llegan con el pase, los eventos y el clan.</p>')}
 function vChest(){bd().innerHTML='<h3>Mis cofres</h3><p class="s">Consigue cofres con el pase, los eventos y el clan. Los de mayor calidad dan mejores premios.</p>'+Object.keys(CH).map(t=>'<div class="yxr"><span class="n">'+chIc(t,24)+'</span><span class="t"><b>Cofre de '+CH[t][1]+'</b><small>Tienes '+(S.ch[t]||0)+'</small></span><button class="yxbtn" data-a="oc" data-t="'+t+'"'+(S.ch[t]?'':' disabled')+'>Abrir</button></div>').join('')}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function roll(t){const R={b:[[3,8],[1000,3000],.08],s:[[8,20],[4000,9000],.15],o:[[20,60],[15000,40000],.35]}[t],r={};if(Math.random()<.5)r.g=rnd(...R[0]);else r.c=rnd(...R[1]);
@@ -10695,25 +10746,78 @@ const tmS=ms=>{if(ms<=0)return'0d 00h 00m 00s';const d=ms/864e5|0,h=ms/36e5%24|0
 function banner(E,k){const T=TH[E.th],pt=[...Array(12)].map((_,i)=>'<span style=\"left:'+(i*8.1+2)%96+'%;animation-delay:'+(-i*.9)+'s;animation-duration:'+(5+i%5)+'s\"><svg viewBox=\"0 0 14 14\" width=\"'+(9+i%4*3)+'\" height=\"'+(9+i%4*3)+'\">'+T.p+'</svg></span>').join('');
  return'<div class=\"yxbn\" style=\"--a:'+T.c[0]+';--b:'+T.c[1]+';--ac:'+T.ac+'\"><div class=\"yxpt\">'+pt+'</div><svg class=\"yxem\" viewBox=\"0 0 64 64\">'+T.g+'</svg><div class=\"yxbt\"><em>'+(k=='a'?'EVENTO EN CURSO':'PRÓXIMAMENTE')+'</em><b>'+esc(E.n)+'</b><small>'+T.tg+'</small></div><div class=\"yxcdw\">'+(k=='a'?'Termina en':'Empieza en')+'<b class=\"yxcd\" data-t=\"'+(k=='a'?E.b+'T23:59:59':E.a+'T00:00:00')+'\"></b></div></div>'}
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],fd=d=>+d.slice(8)+' '+MES[+d.slice(5,7)-1]+' '+d.slice(0,4);
-const SUB=[['c','En curso'],['m','Misiones'],['r','Premios'],['p','Próximos'],['g','Guía']];let evT='c',evS='';
+const SUB=[['c','En curso'],['p','Próximos'],['g','Guía']];let evT='c',evS='';
 const ready=E=>{const p=S.e[E.id]||{};return E.m.filter((m,i)=>(p[m.k]||0)>=m.n&&!(p.cl||[]).includes(i)).length};
 const bar=(v,n)=>'<span class=\"yxmb\"><i style=\"width:'+Math.min(100,v/n*100)+'%\"></i></span>';
 const hd=(t,sub)=>'<div class=\"yxsh\"><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
 const empty=()=>{const N=EVS.filter(e=>stOf(e)=='n').sort((x,y)=>x.a<y.a?-1:1)[0];return hd('No hay eventos activos','Vuelve pronto para participar')+(N?'<p class=\"s\">El siguiente es <b>'+esc(N.n)+'</b>, empieza el '+fd(N.a)+'.</p>':'')};
-function secC(E){const p=S.e[E.id]||{},cl=(p.cl||[]).length,r=ready(E),bonus=(S.db||{})[E.id]===td();
+function secC0(E){const p=S.e[E.id]||{},cl=(p.cl||[]).length,r=ready(E),bonus=(S.db||{})[E.id]===td();
  return banner(E,'a')+'<p class=\"s lo\">'+TH[E.th].lo+'</p>'+hd('Tu progreso')+'<div class=\"yxst\"><div><b>'+cl+'/'+E.m.length+'</b><small>Misiones completadas</small></div><div><b>'+r+'</b><small>Listas para reclamar</small></div><div><b>'+(p.gp?'Sí':'No')+'</b><small>Gran premio</small></div></div>'+bar(cl,E.m.length)+
- hd('Bono diario','Se renueva cada día mientras dure el evento')+'<button class=\"yxbtn yxw\" data-a=\"eb\" data-e=\"'+E.id+'\"'+(bonus?' disabled':'')+'>'+(bonus?'Bono de hoy reclamado':'Reclamar +2 '+I.gem)+'</button>'}
+ hd('Bono diario','Se renueva cada día mientras dure el evento')+'<button class=\"yxbtn yxw\" data-a=\"eb\" data-e=\"'+E.id+'\"'+(bonus?' disabled':'')+'>'+(bonus?'Bono de hoy reclamado':'Reclamar +2 '+I.gem)+'</button>'+advCard(E)}
 function mc(E,m,i,p){const v=Math.min(m.n,p[m.k]||0),ok=v>=m.n,c=(p.cl||[]).includes(i);return'<div class=\"yxmc '+(c?'dn':ok?'ok':'')+'\"><span class=\"nn\">Misión '+(i+1)+'</span><b>'+LB[m.k][0]+' '+m.n+' '+LB[m.k][1]+'</b>'+bar(v,m.n)+'<small>Progreso: '+v+' de '+m.n+'</small><small class=\"rw\">'+rwTxt(m.r)+'</small>'+(c?'<span class=\"yxok\">'+I.check+' Reclamada</span>':'<button class=\"yxbtn\" data-a=\"ec\" data-e=\"'+E.id+'\" data-i=\"'+i+'\"'+(ok?'':' disabled')+'>'+(ok?'Reclamar premio':'En progreso')+'</button>')+'</div>'}
 function secM(E){const p=S.e[E.id]||{},cl=p.cl||[],g=[[],[],[]];E.m.forEach((m,i)=>{const ok=(p[m.k]||0)>=m.n;g[cl.includes(i)?2:ok?0:1].push(mc(E,m,i,p))});
  return hd('Misiones de '+esc(E.n),'Juega partidas normales y el progreso se suma solo')+(g[0].length?hd('Listas para reclamar')+g[0].join(''):'')+(g[1].length?hd('En progreso')+g[1].join(''):'')+(g[2].length?hd('Completadas')+g[2].join(''):'')}
 function secR(E){const p=S.e[E.id]||{},cl=p.cl||[];
  return hd('Premios de '+esc(E.n),'Todo lo que puedes ganar en este evento')+'<div class=\"yxgr\">'+E.m.map((m,i)=>'<div class=\"'+(cl.includes(i)?'dn':'')+'\"><span class=\"nn\">Misión '+(i+1)+'</span>'+rwTxt(m.r)+'<small>'+(cl.includes(i)?'Reclamado':'Pendiente')+'</small></div>').join('')+'</div>'+
  hd('Gran premio','Se desbloquea al completar las '+E.m.length+' misiones')+'<div class=\"yxmc yxgp '+(p.gp?'dn':cl.length>=E.m.length?'ok':'')+'\"><span class=\"nn\">'+I.crown+' Premio final</span><small class=\"rw\">'+rwTxt(E.gp)+'</small>'+(p.gp?'<span class=\"yxok\">'+I.check+' Reclamado</span>':'<button class=\"yxbtn\" data-a=\"eg\" data-e=\"'+E.id+'\"'+(cl.length>=E.m.length?'':' disabled')+'>'+(cl.length>=E.m.length?'Reclamar gran premio':'Completa todas las misiones')+'</button>')+'</div>'}
-function secP(){const N=EVS.filter(e=>stOf(e)=='n').sort((x,y)=>x.a<y.a?-1:1);
- return hd('Próximos eventos','Prepárate: cada uno trae premios exclusivos')+(N.map(E=>banner(E,'n')+'<div class=\"yxfe\"><b>'+fd(E.a)+' al '+fd(E.b)+'</b><small>'+TH[E.th].lo+'</small><small class=\"rw\">Premio principal: '+rwTxt(E.m[3].r)+'</small></div>').join('')||'<p class=\"s\">Por ahora no hay más eventos programados.</p>')}
-function secG(){const st=[['1','Juega','Cada partida, victoria, captura, ficha en meta o doble cuenta para las misiones del evento.'],['2','Reclama','Entra a Misiones y toca Reclamar cuando una esté lista. Los premios llegan al instante.'],['3','Gran premio','Al completar todas las misiones se desbloquea el premio final del evento.'],['4','Bono diario','Cada día puedes reclamar un bono de gemas en cada evento activo.'],['5','Exclusivos','Marcos, títulos y dados de evento no salen en cofres. Úsalos desde Perfil.']];
+function secP(){const N=EVS.filter(e=>stOf(e)=='n').sort((x,y)=>x.a<y.a?-1:1).slice(0,2);
+ return hd('Próximos eventos','Prepárate: cada uno trae premios exclusivos')+(N.map(E=>banner(E,'n')+'<div class=\"yxfe\"><b>'+fd(E.a)+' al '+fd(E.b)+'</b><small>'+TH[E.th].lo+'</small><small class=\"rw\">Premio principal: '+rwTxt((ST[E.id]||{}).fr||E.gp)+'</small></div>').join('')||'<p class=\"s\">Por ahora no hay más eventos programados.</p>')}
+function secG(){const st=[['1','Explora','Cada capítulo de la historia se juega dentro del evento: busca luces escondidas por la escena.'],['2','Resuelve','Un acertijo protege cada página del diario. Resuélvelo para completar el capítulo.'],['3','Combate','Con el diario completo, enfrenta al jefe final por turnos y gana el Gran premio.'],['4','Bono diario','Cada día puedes reclamar un bono de gemas en cada evento activo.'],['5','Exclusivos','Marcos, títulos y dados de evento no salen en cofres. Úsalos desde Perfil.']];
  return hd('Cómo funcionan los eventos','Todo lo que necesitas saber')+st.map(x=>'<div class=\"yxmc\"><span class=\"nn\">Paso '+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>').join('')}
-function vEvent(){const A=actAll();if(!A.find(e=>e.id==evS))evS=A[0]?A[0].id:'';const E=EVS.find(e=>e.id==evS),need=['c','m','r'].includes(evT);
+/* ---------- Aventuras de evento: historias largas con diario, acertijos y jefe ---------- */
+let advE='',AF=null,PZ=null,DV=0;
+const ST={
+inv26:{t:'La noche sin farolitos',s:'Umbra, un ente de sombra, apagó los farolitos del pueblo.',b:'Umbra',c:'#1b8fd8',f:'Guardián de la luz',w:'farolitos',d:'Diario del farolero',fr:{g:12,f:'luz',t:'luz',ch:'s'},cs:[['La Plaza','Hoy se apagaron todos los farolitos. Alguien se llevó la luz de la plaza y solo dejó frío.','Chispa'],['El Callejón','En el callejón hallé huellas de sombra. Siguen hacia la torre, así que las seguiré.','Rastreador'],['La Torre del Reloj','El reloj se detuvo en la hora de las sombras. Dentro oí una voz que decía su nombre: Umbra.','Vigía'],['El Lago','Los reflejos del lago guardan destellos. Cada uno que recojo hace la noche menos oscura.','Navegante'],['El Bosque Dormido','Hasta los árboles apagaron sus luciérnagas. Una anciana me dio un farol viejo que aún conserva fuego.','Farolero'],['La Cumbre','Desde aquí se ve todo el pueblo a oscuras. Umbra me espera arriba. Esta noche termina todo.','Escalador']]},
+nav26:{t:'El ladrón de regalos',s:'Gélido, un gigante de escarcha, robó los regalos del taller.',b:'Gélido',c:'#2fb457',f:'Rescatador del árbol',w:'regalos',d:'Diario del duende',fr:{d:'ev-nav',t:'noel',ch:'o',f:'nav'},cs:[['El Taller','Desperté y las cajas estaban vacías. Gélido, el gigante de escarcha, se llevó todos los regalos.','Copo'],['El Establo','Los renos están asustados, pero me guiaron. Dicen que las huellas llevan al norte.','Pastor de renos'],['El Bosque Nevado','Las huellas son enormes. Entre los pinos encontré papeles de envolver congelados.','Explorador'],['La Cabaña','Un viejo leñador me dio sopa caliente y un mapa del glaciar. Todavía hay esperanza.','Invitado'],['El Puente de Hielo','El puente cruje en cada paso. Del otro lado se oye la risa fría de Gélido.','Equilibrista'],['El Glaciar','Los regalos brillan dentro del hielo. Solo falta vencer a Gélido para liberarlos.','Rompehielos']]},
+ano27:{t:'El año que no llegaba',s:'Tiktor devora los minutos antes de la medianoche.',b:'Tiktor',c:'#8e44ff',f:'Guardián de la medianoche',w:'minutos',d:'Diario del relojero',fr:{g:12,f:'ano',t:'ano',ch:'s'},cs:[['La Cuenta Regresiva','Faltan pocos días y el gran reloj de la plaza marca cada vez más lento. Algo le roba el tiempo.','Aprendiz'],['La Relojería','Mi maestro dejó pistas entre los engranajes. Dice que Tiktor devora los minutos antes del año nuevo.','Mecánico'],['El Mercado de Uvas','Las doce uvas de la suerte desaparecieron. Los vendedores juran haber visto una sombra con forma de reloj.','Cazador de pistas'],['La Calle de las Campanas','Las campanas suenan al revés. Si logro arreglarlas, el tiempo volverá a avanzar.','Campanero'],['El Mirador','Desde lo alto vi a Tiktor mordiendo las agujas del gran reloj. Hay que detenerlo.','Vigía del año'],['La Medianoche','Quedan segundos. Subo a la torre con todo lo que encontré. Ahora o nunca.','Último minuto']]},
+san27:{t:'Cartas sin entregar',s:'Espina, una rosa sombría, secó los jardines y retuvo las cartas de amor.',b:'Espina',c:'#e91e63',f:'Corazón de oro',w:'cartas',d:'Diario del cartero',fr:{d:'ev-san',t:'cor',ch:'o',f:'san'},cs:[['La Oficina de Correos','Mil cartas de amor quedaron sin entregar. Sin ellas, nadie en el pueblo se dice lo que siente.','Cartero'],['La Calle de las Flores','Los pétalos formaron un camino. Alguien quiere que lo siga.','Jardinero'],['El Café de la Esquina','Una pareja de ancianos me contó que Espina secó el jardín del pueblo por tristeza.','Confidente'],['El Puente de los Candados','Cada candado guarda una promesa. Encontré uno que oculta una llave dorada.','Guardián de promesas'],['El Invernadero','Aquí florece la última rosa viva. Hay que protegerla de Espina.','Florista'],['El Jardín Secreto','Espina aparece entre las espinas. Voy con cada carta en el corazón.','Valiente']]},
+car27:{t:'El robo de las máscaras',s:'El Gran Antifaz robó todas las máscaras del desfile.',b:'El Gran Antifaz',c:'#ff6f00',f:'Rey del baile',w:'máscaras',d:'Diario del comparsero',fr:{g:15,f:'car',t:'car',ch:'s'},cs:[['La Plaza de las Comparsas','El desfile no arrancó: todas las máscaras desaparecieron durante la noche.','Comparsero'],['El Taller de Disfraces','Plumas, lentejuelas y una nota que dice «Las máscaras son mías». Firma: El Gran Antifaz.','Costurero'],['El Mercado de Colores','Pregunté a todos los vendedores. Uno vio a un enmascarado huir hacia el río.','Detective'],['El Río de las Carrozas','Una carroza abandonada guardaba tres máscaras. Voy recuperando el carnaval.','Capitán de carroza'],['El Callejón de los Tambores','Los tambores marcan el rumbo. Siguiendo el ritmo llegué a un escenario oculto.','Percusionista'],['El Escenario Oculto','El Gran Antifaz me espera con todas las máscaras. Le voy a bailar la derrota.','Bailarín']]},
+ver27:{t:'El verano sin olas',s:'Marejón, un cangrejo gigante, se tragó las olas del pueblo.',b:'Marejón',c:'#00b8d4',f:'Rey de las olas',w:'caracolas',d:'Diario del surfista',fr:{g:15,f:'sol',t:'sol',ch:'s'},cs:[['La Playa','Llegué al amanecer y el mar está raro: no hay olas, no hay sol y no hay gente.','Bañista'],['El Muelle','Un pescador dice que Marejón, un cangrejo enorme, se tragó las olas.','Pescador'],['La Cueva de Coral','Dentro de la cueva brillan caracolas que susurran el camino.','Buceador'],['El Faro Viejo','El faro volvió a encenderse un momento. Marcó una isla al oeste.','Farero'],['La Isla de las Palmeras','Las palmeras guardan un mapa. La ruta termina en un cráter de arena.','Explorador de islas'],['El Cráter de Arena','Marejón sale de la arena. Hoy le devuelvo las olas al pueblo.','Surfista']]},
+ani27:{t:'La historia olvidada',s:'El Olvido borró la historia de Yagui.',b:'El Olvido',c:'#ffb300',f:'Memoria viva',w:'recuerdos',d:'Diario del cronista',fr:{g:20,f:'ani',t:'ani',ch:'o'},cs:[['El Salón de la Fiesta','Es el aniversario de Yagui y nadie recuerda por qué se celebra. El Olvido ronda por aquí.','Anfitrión'],['La Biblioteca','Entre libros polvorientos hallé la primera página de la historia de Yagui.','Archivista'],['El Álbum de Fotos','Las fotos están en blanco, pero al recoger recuerdos vuelven a colorearse.','Fotógrafo'],['La Sala de los Trofeos','Cada trofeo cuenta una hazaña. Los recuerdos vuelven a mi memoria.','Coleccionista'],['El Teatro Antiguo','En escena, los recuerdos actuaron la historia completa. Ya sé quién fue el primer jugador.','Narrador'],['La Torre del Olvido','El Olvido guarda todo en su torre. Voy a recordarle a Yagui quién es.','Memorioso']]},
+hal27:{t:'La niebla de las brujas',s:'La Bruja Hueca se llevó a tu maestra en la niebla.',b:'La Bruja Hueca',c:'#ff8a00',f:'Maestra de la noche',w:'calabazas',d:'Diario de la aprendiz',fr:{d:'ev-hal',t:'bru',ch:'o',f:'hal'},cs:[['El Pueblo Sombrío','La niebla cubrió el pueblo y las calabazas dejaron de sonreír. Mi maestra desapareció.','Aprendiz'],['El Cementerio','En una lápida hallé su sombrero y una nota: «La Bruja Hueca me llevó».','Valiente'],['La Casa Embrujada','Los fantasmas no son malos, solo estaban asustados. Me dieron una llave negra.','Amigo de fantasmas'],['El Bosque de los Cuervos','Los cuervos hablan en acertijos. Gracias a ellos encontré el camino al pantano.','Cazador de cuervos'],['El Pantano','Mi maestra está atrapada en una burbuja de niebla. Necesito la llave para liberarla.','Rescatista'],['La Torre Hueca','La Bruja Hueca espera con su caldero. Esta noche aprendo el hechizo definitivo.','Hechicera']]}};
+const RW=[{g:5},{g:5},{ch:'s'},{g:8},{g:8},{ch:'o'}],SP=[[[40,120],[120,70],[210,130],[260,60]],[[60,60],[150,140],[230,90],[100,100]],[[30,100],[140,50],[200,150],[270,110]],[[70,140],[130,90],[250,140],[190,40]]],PC=['#e53935','#2f6fe4','#2e9e3e','#f5b800'];
+const AD=id=>((S.adv=S.adv||{})[id]=S.adv[id]||{c:0,f:[],bd:[],dy:'',dn:0,L:0,w:0,pz:0});
+const advCard=E=>{const T=ST[E.id];if(!T)return'';const a=AD(E.id);return hd('Historia: '+T.t,a.w?'Completada':Math.min(a.c,6)+'/6 capítulos')+'<p class="s">'+T.s+'</p><button class="yxbtn yxw" data-a="av" data-k="o" data-e="'+E.id+'">'+(a.w?'Ver diario e insignias':a.c?'Continuar historia':'Comenzar historia')+'</button>'};
+function secC(E){const bonus=(S.db||{})[E.id]===td();return banner(E,'a')+'<p class="s lo">'+TH[E.th].lo+'</p>'+advCard(E)+hd('Bono diario','Se renueva cada día mientras dure el evento')+'<button class="yxbtn yxw" data-a="eb" data-e="'+E.id+'"'+(bonus?' disabled':'')+'>'+(bonus?'Bono de hoy reclamado':'Reclamar +2 '+I.gem)+'</button>'}
+const STAR='<path d="M20 8l3.5 8 8.5.8-6.5 5.7 2 8.5-7.5-4.5-7.5 4.5 2-8.5L8 16.8l8.5-.8z" fill="';
+const bdg=(n,on,c)=>'<div class="adb'+(on?' on':'')+'"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="'+(on?c:'#3a3f4a')+'" stroke="#ffe58a" stroke-width="2"/>'+STAR+(on?'#fff6b0':'#222')+'"/></svg><small>'+n+'</small></div>';
+if(!$('adCss')){const z=D.createElement('style');z.id='adCss';z.textContent='.adbs{display:flex;gap:4px;justify-content:space-between;margin:8px 0}.adb{flex:1;text-align:center;font-size:9px;color:#fff9}.adb.on{color:#ffe58a}.adb svg{width:100%;max-width:40px;display:block;margin:0 auto 2px}.adsc{width:100%;border-radius:14px;border:2px solid #ffd45a;display:block;margin:8px 0}.adsc g{cursor:pointer}.adh{animation:adP 2.4s ease-in-out infinite}@keyframes adP{50%{fill:#ffffff33}}.adlog{min-height:40px;margin:8px 0;font-size:13px;color:#ffe9b0}.adw{color:#ffb3a8;font-weight:800}.adbt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.adpd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.adpd button{height:64px;border:2px solid #fff8;border-radius:14px;opacity:.5;cursor:pointer;transition:.15s}.adpd button.on{opacity:1;box-shadow:0 0 18px #fff;transform:scale(1.05)}.adq{display:grid;gap:6px;margin:8px 0}.yxBd{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:3px}.yxBd svg{width:18px;height:18px}';D.head.appendChild(z)}
+function vDia(T,a){return hd(T.d,a.bd.filter(x=>x<6).length+'/6 páginas')+T.cs.map((c,i)=>a.bd.includes(i)?'<div class="yxmc ok"><span class="nn">Página '+(i+1)+' · '+c[0]+'</span><small>'+c[1]+'</small></div>':'<div class="yxmc"><span class="nn">Página '+(i+1)+'</span><small>Bloqueada. Completa el capítulo.</small></div>').join('')}
+function vAdv(){const E=EVS.find(e=>e.id==advE),T=ST[advE],a=AD(advE),th=TH[E.th];
+ let h='<div class="adbt" style="grid-template-columns:1fr 1fr"><button class="yxbtn g" data-a="av" data-k="b">‹ Volver</button><button class="yxbtn g" data-a="av" data-k="dj">'+(DV?'Historia':'Diario')+'</button></div>'+hd(T.t,a.w?'Historia completada':'Capítulo '+Math.min(7,a.c+1)+' de 7')+'<div class="adbs">'+T.cs.map((c,i)=>bdg(c[2],a.bd.includes(i),T.c)).join('')+bdg(T.f,a.bd.includes(6),'#e0a800')+'</div>';
+ if(DV)return h+vDia(T,a);
+ if(a.w)return h+'<p class="s">Derrotaste a '+T.b+' y completaste el diario. Reclamaste todos los premios.</p>';
+ if(a.pz){PZ=PZ||mkPz(T,a);return h+vPuz(T,a)}
+ if(AF)return h+vFight(T,a);
+ if(a.c>=6)return h+'<p class="s">El diario está completo. Solo queda '+T.b+'. Los '+a.L+' '+T.w+' que juntaste hacen más fuertes tus ataques.</p><button class="yxbtn yxw" data-a="av" data-k="f">Enfrentar a '+T.b+'</button>';
+ if(a.dy==td()&&a.dn>=3)return h+'<p class="s">Hoy ya avanzaste 3 capítulos. Vuelve mañana para seguir la historia.</p>';
+ const C=T.cs[a.c],d=a.c%4,got=a.f.filter(x=>x!=d).length;
+ const dots=SP[d].map((p,i)=>'<g data-a="av" data-k="t" data-i="'+i+'"><circle class="'+(a.f.includes(i)?'':'adh')+'" cx="'+p[0]+'" cy="'+p[1]+'" r="15" fill="'+(a.f.includes(i)?(i==d?'#555':'#fff6b0'):'#ffffff12')+'"/></g>').join('');
+ return h+'<p class="s"><b>'+C[0]+'</b><br>Busca 3 '+T.w+' escondidos en la escena.</p><svg class="adsc" viewBox="0 0 300 180"><defs><linearGradient id="adg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+th.c[0]+'"/><stop offset="1" stop-color="'+th.c[1]+'"/></linearGradient></defs><rect width="300" height="180" fill="url(#adg)"/><path transform="translate('+a.c*-14+' 0)" d="M0 180V130l40-25 50 30 60-40 70 35 80-30 60 30v50z" fill="#0009"/>'+dots+'</svg><p class="s">Encontrados: <b>'+got+'/3</b>. Toca la escena para explorar.</p>'+bar(got,3)}
+function vFight(T,a){const w=AF.n%3==2&&AF.h>0;return'<p class="s"><b>Combate contra '+T.b+'</b></p><small>Tu vida '+AF.h+'/50</small>'+bar(AF.h,50)+'<small>'+T.b+' '+AF.b+'/70</small>'+bar(AF.b,70)+'<div class="adlog">'+AF.m+(w?'<br><span class="adw">'+T.b+' prepara un golpe fuerte. Usa el escudo.</span>':'')+'</div>'+(AF.h<=0?'<button class="yxbtn yxw" data-a="av" data-k="f">Reintentar</button>':'<div class="adbt"><button class="yxbtn" data-a="av" data-k="a">Destello</button><button class="yxbtn g" data-a="av" data-k="d">Escudo</button><button class="yxbtn g" data-a="av" data-k="h"'+(AF.u?'':' disabled')+'>Curar ('+AF.u+')</button></div>')}
+function advTurn(k){if(!AF||AF.h<=0)return;const a=AD(advE),T=ST[advE],E=EVS.find(e=>e.id==advE),R=n=>Math.floor(Math.random()*n);let m='';
+ if(k=='a'){const d=8+R(7)+(a.L>>1);AF.b=Math.max(0,AF.b-d);m='Tu destello hace '+d+' de daño. '}
+ else if(k=='d'){AF.s=1;m='Te cubres con un escudo de luz. '}
+ else if(k=='h'){if(!AF.u)return;AF.u--;AF.h=Math.min(50,AF.h+12);m='Recuperas 12 de vida. '}
+ if(AF.b<=0){a.w=1;a.bd.push(6);give(E.gp);give(T.fr);AF=null;sv();applyEq();badge();toast('Derrotaste a '+T.b+'. Insignia: '+T.f);paint();return}
+ let d=AF.n%3==2?16:6+R(7);AF.n++;if(AF.s){d=Math.round(d*.3);AF.s=0;m+='El escudo absorbe casi todo. '}
+ AF.h=Math.max(0,AF.h-d);AF.m=m+T.b+' te golpea: -'+d+'.'+(AF.h<=0?' Caíste, pero la luz no se apaga.':'');paint()}
+function advTap(i){const a=AD(advE),d=a.c%4;if(a.f.includes(i))return;a.f.push(i);
+ if(i==d)toast('Solo era una sombra.');else{a.L++;toast('Encontraste uno.')}
+ if(a.f.filter(x=>x!=d).length>=3){a.pz=1;PZ=null;toast('Un acertijo bloquea el camino.')}
+ sv();applyEq();badge();paint()}
+function mkPz(T,a){if(a.c%2==0)return{t:'s',seq:Array.from({length:3+(a.c>>1)},()=>Math.floor(Math.random()*4)),i:0,show:1,go:0};const R=n=>2+Math.floor(Math.random()*n),x=R(6),y=R(6);return{t:'q',q:'Tienes '+x+' '+T.w+' y encuentras '+y+' más. ¿Cuánto suman en total?',o:[[x+y,1],[x+y+1,0],[x+y-1,0]].sort(()=>Math.random()-.5)}}
+function vPuz(T,a){const C=T.cs[a.c];if(PZ.t=='q')return'<p class="s"><b>Acertijo en '+C[0]+'</b><br>'+PZ.q+'</p><div class="adq">'+PZ.o.map(o=>'<button class="yxbtn g" data-a="av" data-k="r" data-ok="'+o[1]+'">'+o[0]+'</button>').join('')+'</div>';
+ return'<p class="s"><b>Acertijo en '+C[0]+'</b><br>Repite la secuencia de luces.</p><div class="adpd">'+PC.map((c,i)=>'<button style="background:'+c+'" data-a="av" data-k="s" data-i="'+i+'" data-pad="'+i+'"></button>').join('')+'</div><div class="adlog" id="adpm">Mira la secuencia...</div>'}
+function flash(p){const e=bd().querySelector('[data-pad="'+p+'"]');if(!e)return;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),380)}
+function showSeq(){if(!PZ)return;PZ.show=1;PZ.i=0;let m=$('adpm');if(m)m.textContent='Mira la secuencia...';PZ.seq.forEach((p,k)=>setTimeout(()=>flash(p),500+k*650));setTimeout(()=>{if(PZ){PZ.show=0;m=$('adpm');if(m)m.textContent='Tu turno'}},500+PZ.seq.length*650)}
+function advPost(){if(PZ&&PZ.t=='s'&&!PZ.go){PZ.go=1;showSeq()}}
+function advPad(p){if(!PZ||PZ.t!='s'||PZ.show)return;flash(p);if(PZ.seq[PZ.i]!=p){toast('Esa no era. Mira otra vez.');setTimeout(showSeq,700);return}PZ.i++;if(PZ.i>=PZ.seq.length){advDone();paint()}}
+function advAns(ok){if(ok)advDone();else toast('Respuesta incorrecta. Intenta otra vez.')}
+function advDone(){const a=AD(advE),T=ST[advE];give(RW[a.c]);a.bd.push(a.c);if(a.dy!=td()){a.dy=td();a.dn=0}a.dn++;a.c++;a.f=[];a.pz=0;PZ=null;DV=1;sv();applyEq();badge();toast('Nueva página del diario. Insignia: '+T.cs[a.c-1][2])}
+function advBd(nm){const p=nm.parentNode;let r=p.querySelector('.yxBd');if(!r){r=D.createElement('div');r.className='yxBd';(p.querySelector('.yxTi')||nm).after(r)}let h='';Object.keys(ST).forEach(id=>{const a=(S.adv||{})[id];if(a)(a.bd||[]).forEach(i=>{h+='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="'+(i==6?'#e0a800':ST[id].c)+'" stroke="#ffe58a" stroke-width="3"/>'+STAR+'#fff6b0"/></svg>'})});r.innerHTML=h}
+function advAct(b){const k=b.dataset.k;if(k=='o'){advE=b.dataset.e;AF=null;PZ=null;DV=0}else if(k=='b'){advE='';AF=null;PZ=null;DV=0}else if(k=='dj')DV=DV?0:1;else if(k=='t'){DV=0;advTap(+b.dataset.i);return}else if(k=='s'){advPad(+b.dataset.i);return}else if(k=='r')advAns(b.dataset.ok=='1');else if(k=='f')AF={h:50,b:70,s:0,u:3,n:0,m:ST[advE].b+' aparece ante ti.'};else advTurn(k);paint()}
+function vEvent(){if(advE){bd().innerHTML=vAdv();advPost();return}const A=actAll();if(!A.find(e=>e.id==evS))evS=A[0]?A[0].id:'';const E=EVS.find(e=>e.id==evS),need=['c','m','r'].includes(evT);
  let h='<div class=\"yxev3\"><div class=\"yxsb\">'+SUB.map(t=>'<button data-a=\"sb\" data-k=\"'+t[0]+'\" class=\"'+(t[0]==evT?'on':'')+'\">'+t[1]+'</button>').join('')+'</div>';
  if(need&&A.length>1)h+='<div class=\"yxsb ch\">'+A.map(e=>'<button data-a=\"se\" data-e=\"'+e.id+'\" class=\"'+(e.id==evS?'on':'')+'\">'+esc(e.n)+'</button>').join('')+'</div>';
  h+=need&&!E?empty():evT=='c'?secC(E):evT=='m'?secM(E):evT=='r'?secR(E):evT=='p'?secP():secG();
@@ -10747,9 +10851,11 @@ async function watch(id){stopW();const B=bd();B.innerHTML='<button class="yxbtn 
 root.addEventListener('click',async e=>{const b=e.target.closest('[data-a]'),a=b&&b.dataset.a;if(e.target===root||a=='x'){close();return}if(!a)return;
  try{if(a=='t'){tab=b.dataset.k;paint()}
  else if(a=='pc'){const l=+b.dataset.l;if(l<=lvl()&&!S.cl.includes(l)){S.cl.push(l);give(PASS[l-1]);sv();applyEq();badge();paint()}}
+ else if(a=='pt'){passAll=!passAll;paint()}
  else if(a=='pa'){for(let l=1;l<=lvl();l++)if(!S.cl.includes(l)){S.cl.push(l);give(PASS[l-1])}sv();applyEq();badge();paint()}
  else if(a=='oc')openChest(b.dataset.t);
- else if(a=='sb'){evT=b.dataset.k;paint()}
+ else if(a=='av'){advAct(b)}
+ else if(a=='sb'){advE='';evT=b.dataset.k;paint()}
  else if(a=='se'){evS=b.dataset.e;paint()}
  else if(a=='eb'){const E=EVS.find(x=>x.id==b.dataset.e);if(E&&(S.db=S.db||{})[E.id]!==td()){S.db[E.id]=td();give({g:2});sv();badge();paint()}}
  else if(a=='eg'){const E=EVS.find(x=>x.id==b.dataset.e),p=E&&S.e[E.id];if(p&&!p.gp&&(p.cl||[]).length>=E.m.length){p.gp=1;give(E.gp);sv();applyEq();badge();toast('¡Gran premio de '+E.n+'!');paint()}}
