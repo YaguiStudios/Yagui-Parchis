@@ -1017,8 +1017,8 @@ function home(){phase='menu';closePops();closeOffer();awardGame();['menu','win',
 const fmt=n=>{const u=['','k','M','B','T'];let i=0,v=n;while(v>=1000&&i<4){v/=1000;i++}return(i?+v.toFixed(v<10?2:v<100?1:0):v)+u[i]},BETS=[200,500,1000,2000,5000,20000,50000,150000,300000,500000,1000000],stp=(v,l,r)=>`<button class="btn sm ar" data-d="-1"${l?'':' disabled'}>◀</button><b class="sv">${v}</b><button class="btn sm ar" data-d="1"${r?'':' disabled'}>▶</button>`;
 const rescue=(d=0)=>{if(coins>=200)return false;{let lt=0;try{lt=+LS.get('parchis_rescue')||0}catch(e){}const w=Date.now()-lt;if(w<1200000){try{showToast('Tu regalo de monedas estará disponible en '+Math.ceil((1200000-w)/60000)+' min')}catch(e){}return false}try{LS.set('parchis_rescue',Date.now())}catch(e){}}coins+=1000;save();updBal();setTimeout(()=>{$('gift').classList.remove('hide');sfx.coin()},d);return true},again=()=>coins<BET?(coins<200?home():menu()):start();
 const BOOT_MS=(()=>{try{const s=sessionStorage.getItem('parchis_skip');sessionStorage.removeItem('parchis_skip');return s?500:4000}catch(e){return 4000}})();
-function finishBoot(){const Lo=$('load');Lo.classList.add('yv-out');setTimeout(()=>{Lo.classList.add('yx-gone');if(window.__welcome&&window.__welcome(finishBoot0))return;finishBoot0()},300)}
-function finishBoot0(){const L=$('load');L.classList.add('fade');SES?(tutBoot(),sfx.start()):authShow();setTimeout(()=>{L.classList.add('hide');document.body.classList.add('yx-ready')},500)}
+function finishBoot(){const Lo=$('load');Lo.classList.add('yv-out');setTimeout(()=>{Lo.classList.add('yx-gone');try{if(window.__welcome&&window.__welcome(finishBoot0))return}catch(e){}finishBoot0()},300)}
+function finishBoot0(){const L=$('load');L.classList.add('fade');try{SES?tutBoot():authShow()}catch(e){try{console.error('[boot]',e)}catch(_){}try{home()}catch(_){}}try{if(SES)sfx.start()}catch(e){}setTimeout(()=>{L.classList.add('hide');document.body.classList.add('yx-ready')},500)}
 function boot(){const ms=BOOT_MS<1000?600:2500,T0=performance.now();const go=()=>{const e=performance.now()-T0;if(e>=ms&&(document.readyState==='complete'||(e>4500&&document.readyState!=='loading'))){finishBoot();return}setTimeout(go,100)};go()}
 function beep(f,d=.08){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.05*VOL;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const BA=[],pk=a=>a[Math.random()*a.length|0],
@@ -12610,4 +12610,75 @@ try{po=new PerformanceObserver(l=>{for(const e of l.getEntries()){lt++;ltm=Math.
 const loop=n=>{raf=requestAnimationFrame(loop);fr++;mx=Math.max(mx,n-last);last=n;if(n-t0>=1000){box.textContent='FPS '+fr+'\nPeor fotograma '+mx.toFixed(0)+' ms\nTareas largas '+lt+' (máx '+ltm.toFixed(0)+' ms)\nNodos '+document.getElementsByTagName('*').length;fr=0;mx=0;t0=n}};raf=requestAnimationFrame(loop)};
 const hide=()=>{on=0;cancelAnimationFrame(raf);box&&box.remove();try{po&&po.disconnect()}catch(e){}lt=0;ltm=0};
 let taps=[];addEventListener('pointerdown',e=>{if(e.clientX>70||e.clientY>70){taps=[];return}const n=Date.now();taps=taps.filter(t=>n-t<1800);taps.push(n);if(taps.length>=5){taps=[];on?hide():show()}},true);
-if(/[?&#]perf/.test(location.href))addEventListener('load',show)})();</script></body></html>
+if(/[?&#]perf/.test(location.href))addEventListener('load',show)})();</script>
+<style id="yx-fix-v1">
+/* A) La pantalla de carga nunca debe bloquear toques, ni mientras se desvanece ni después */
+html body #load.yv.yv-out,html body #load.yv.fade,html body #load.yx-gone,html body #load.hide{pointer-events:none!important}
+
+/* B) Bandera de la tarjeta: va DENTRO de la esquina del avatar, lejos del anillo del temporizador */
+html body .card .px-fl{width:20px;height:20px;font-size:12px;border-width:2px;z-index:3;transition:none}
+
+/* C) Dados: la espera y la tirada siempre se mueven (aunque el móvil tenga "reducir animaciones") */
+@keyframes ygHop{0%{transform:translate(calc(var(--sx,0px)*.35),-26px) scale(.75)}38%{transform:translate(calc(var(--sx,0px)*.1),-34px) scale(1.18)}62%{transform:none}76%{transform:translateY(-10px) scale(1.04)}88%{transform:none}94%{transform:translateY(-3px)}100%{transform:none}}
+html body .sc.toss .cube{animation:cubeSpin 1.15s cubic-bezier(.22,.7,.3,1) both!important;animation-iteration-count:1!important}
+html body .sc.toss .air{animation:toss 1.2s ease-out both!important;animation-iteration-count:1!important}
+html body .pd .sc.toss .air,html body #app .card .sc.toss .air{animation:ygHop 1.15s ease-out both!important;animation-iteration-count:1!important}
+html body .sc.toss .gs{animation:shd 1.2s ease-out both!important}
+html body .sc.idle .tilt{animation:idleTurn 2.6s ease-in-out infinite alternate!important}
+</style>
+
+<script id="yx-fix-v1-js">(()=>{
+/* ---------- Bandera en la esquina del avatar (sin chocar con el anillo del temporizador) ---------- */
+let q=0;
+const placeFlags=()=>{q=0;try{document.querySelectorAll('#top .card,#bot .card').forEach(c=>{
+  const f=c.querySelector(':scope > .px-fl'),a=c.querySelector('.av');if(!f||!a)return;
+  const p=f.offsetParent||c,pr=p.getBoundingClientRect(),ar=a.getBoundingClientRect();
+  if(!pr.width||!ar.width)return;
+  const w=f.offsetWidth||20,h=f.offsetHeight||20,
+        bl=p.clientLeft||0,bb=p.offsetHeight-p.clientHeight-(p.clientTop||0);
+  f.style.left=Math.round(ar.right-pr.left-bl-w-1)+'px';
+  f.style.right='auto';f.style.top='auto';
+  f.style.bottom=Math.round(pr.bottom-ar.bottom-bb+1)+'px'})}catch(e){}};
+const sched=()=>{if(!q)q=requestAnimationFrame(placeFlags)};
+['top','bot'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(sched).observe(el,{childList:true,subtree:true})});
+addEventListener('resize',sched);setInterval(placeFlags,700);
+
+/* ---------- Dados: si el CSS no mueve el cubo, lo muevo con la API de animaciones ---------- */
+const spin=()=>{document.querySelectorAll('.sc.toss').forEach(e=>{
+  const cube=e.querySelector('.cube'),air=e.querySelector('.air');if(!cube)return;
+  const run=()=>{if(!e.isConnected)return;
+    const run1=a=>a&&a.getAnimations&&a.getAnimations().some(x=>x.playState==='running'||x.playState==='pending');
+    const g=n=>e.style.getPropertyValue(n).trim()||'0deg',ez='cubic-bezier(.22,.7,.3,1)';
+    if(!run1(cube)){const x0=g('--x0'),y0=g('--y0'),z0=g('--z0'),x1=g('--x1'),y1=g('--y1');
+      cube.animate([
+        {transform:`rotateX(${x0}) rotateY(${y0}) rotateZ(${z0})`,easing:ez},
+        {offset:.72,transform:`rotateX(calc(${x1} + 9deg)) rotateY(calc(${y1} - 7deg)) rotateZ(4deg)`,easing:ez},
+        {offset:.86,transform:`rotateX(calc(${x1} - 4deg)) rotateY(calc(${y1} + 3deg)) rotateZ(-2deg)`,easing:ez},
+        {transform:`rotateX(${x1}) rotateY(${y1}) rotateZ(0deg)`}],{duration:1150,fill:'both'})}
+    if(air&&!run1(air)){const sx=parseFloat(e.style.getPropertyValue('--sx'))||0;
+      air.animate([
+        {transform:`translate(${sx}px,-8px) scale(.75)`,easing:'ease-out'},
+        {offset:.35,transform:`translate(${sx*.3}px,-64px) scale(1.25)`,easing:'ease-out'},
+        {offset:.62,transform:'none',easing:'ease-out'},
+        {offset:.76,transform:'translateY(-18px) scale(1.05)',easing:'ease-out'},
+        {offset:.88,transform:'none',easing:'ease-out'},
+        {offset:.94,transform:'translateY(-5px)',easing:'ease-out'},
+        {transform:'none'}],{duration:1200,fill:'both'})}};
+  requestAnimationFrame(()=>requestAnimationFrame(run))})};
+try{if(typeof showDice==='function'){const _sd=showDice;showDice=function(r){const o=_sd.apply(this,arguments);if(r)spin();return o}}}catch(e){}
+
+/* ---------- Arranque: la pantalla de carga no puede quedarse pegada ---------- */
+const t0=Date.now();
+const iv=setInterval(()=>{try{
+  const dt=Date.now()-t0;if(dt>30000){clearInterval(iv);return}
+  const b=document.body,L=document.getElementById('load'),
+        gone=!L||L.classList.contains('hide')||L.classList.contains('yx-gone');
+  if(dt>9000&&L&&!gone)L.classList.add('yx-gone','hide');
+  if(dt>9000&&!b.classList.contains('yx-ready'))b.classList.add('yx-ready');
+  if(dt>9500){
+    const anyScr=[...document.querySelectorAll('.scr')].some(e=>e.id!=='load'&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none');
+    const playing=(typeof gameLive!=='undefined'&&gameLive)||(typeof phase!=='undefined'&&phase!=='menu');
+    if(!anyScr&&!playing){try{(typeof SES!=='undefined'&&SES)?home():authShow()}catch(e){}}
+  }}catch(e){}},1000);
+})();</script>
+</body></html>
