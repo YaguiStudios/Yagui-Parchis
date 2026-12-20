@@ -4896,8 +4896,8 @@ async function rvEnter(id,n){if(window.__canRooms&&!__canRooms())return window._
     const d=document.createElement('div');
     if(GM){const gq=+GM[3]||1,gr=bad(GM[4])?'Jugador':GM[4];if(t&&Date.now()-t<8000)rmFly(GM[1],gq);d.className='rv-gf';d.textContent='🎁 '+nm+' envió '+(gq>1?gq+' × ':'')+GM[1]+' '+GM[2]+' a '+gr;RV.lastU=''}
     else{const cont=!!x.u&&RV.lastU===x.u&&t-RV.lastT<120000;d.className='rv-1'+(mine?' me':'');
-      d.innerHTML='<span class="rv-av">'+mdAv(x.u,nm)+'</span><div class="rv-t"><small>'+esc(nm)+fbSpan(nm,x.u)+mdTag(x.u)+'</small><span class="rv-tx">'+esc(txt)+'</span><em class="rv-tm">'+(t?rvHM(t):'')+'</em>'+(mine?'':'<button type="button" class="rp-flag rp-in" data-report="'+esc(nm)+'" aria-label="Reportar a '+esc(nm)+'">🚩</button>')+'</div>';RV.lastU=x.u||'';RV.lastT=t}
-    C.appendChild(d),(C.children.length>150&&C.firstElementChild.remove());try{if(!GM&&x.u)getPub(x.u).then(p=>{if(!p)return;if(window.__royal&&__royal.is(p.n)){d.classList.add('rx-msg');const tt=d.querySelector('.rv-t');if(tt)tt.insertAdjacentHTML('afterbegin','<i class="rx-mc">👑</i><i class="rx-sd"></i>')}else return flagsFor(fk(p.n)).then(f=>{if(f&&f.a)d.classList.add('ad-msg')})}).catch(()=>0)}catch(e){}if(near||mine){C.scrollTop=C.scrollHeight;setTimeout(()=>{C.scrollTop=C.scrollHeight},120)}else{const dn=$('rvDn');if(dn)dn.hidden=false}},er=>rvMsg('No se pudo leer el chat ('+((er&&er.code)||'error')+').'))}catch(e){rvMsg('Error: '+String((e&&e.message)||e))}}
+      d.innerHTML='<span class="rv-av">'+mdAv(x.u,nm)+'</span><div class="rv-t"><small>'+esc(nm)+fbSpan(nm,x.u)+mdTagC(x.u)+'</small><span class="rv-tx">'+esc(txt)+'</span><em class="rv-tm">'+(t?rvHM(t):'')+'</em>'+(mine?'':'<button type="button" class="rp-flag rp-in" data-report="'+esc(nm)+'" aria-label="Reportar a '+esc(nm)+'">🚩</button>')+'</div>';RV.lastU=x.u||'';RV.lastT=t}
+    C.appendChild(d),(C.children.length>150&&C.firstElementChild.remove());try{if(!GM&&x.u)getPub(x.u).then(p=>{if(!p)return;if(window.__royal&&__royal.is(p.n)){d.classList.add('rx-msg');const tt=d.querySelector('.rv-t');if(tt)tt.insertAdjacentHTML('afterbegin','<i class="rx-sd"></i>')}else return flagsFor(fk(p.n)).then(f=>{if(f&&f.a)d.classList.add('ad-msg')})}).catch(()=>0)}catch(e){}if(near||mine){C.scrollTop=C.scrollHeight;setTimeout(()=>{C.scrollTop=C.scrollHeight},120)}else{const dn=$('rvDn');if(dn)dn.hidden=false}},er=>rvMsg('No se pudo leer el chat ('+((er&&er.code)||'error')+').'))}catch(e){rvMsg('Error: '+String((e&&e.message)||e))}}
 function rvLeave(keep){const id=RV.room&&RV.room.id;mdStop();try{rpStop()}catch(e){}try{rmLeave()}catch(e){}if(RV.cu){RV.cu();RV.cu=null}if(id)rvClr(id,Date.now());RV.room=null;try{window.__musHold&&__musHold('room',0)}catch(e){}const C=$('rvC');if(C)C.innerHTML='';if(!keep&&RV.ov&&RV.ov.classList.contains('on'))rvList()}
 function rvOpen(){if(window.__canRooms&&!__canRooms())return window.__ageNotice&&__ageNotice('salas');try{const o=rvEl();o.classList.add('on');$('fxOv').classList.remove('on');RV.q='';rvList()}catch(e){alert('Salas: '+String((e&&e.message)||e))}}
 setInterval(()=>{try{window.__musHold&&__musHold('room',!!RV.room)}catch(e){}},1000);
@@ -4925,6 +4925,7 @@ const MDT=[['5 min',300],['30 min',1800],['1 hora',3600],['24 horas',86400],['7 
 const mdWhen=t=>{try{return new Date(t).toLocaleString('es',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
 const mdIsOwner=u=>!!u&&((RM[MD.id]||{}).o||MD.o)===u,mdRole=u=>(u&&u===me&&(window.__god&&__god()))||mdIsOwner(u)?2:(u&&MD.adm[u])?1:0;
 const mdCan=u=>{if(!me||!u||u===me)return false;const r=mdRole(me);return r===2||(r===1&&mdRole(u)===0)};
+const mdTagC=u=>MD.on?(mdRole(u)===2?'<span class="md-own" title="Dueño de la sala">👑</span>':mdRole(u)===1?'<span class="md-adm" title="Admin de la sala">🛡</span>':'')+(mdAct(MD.mute[u])?' 🔇':''):'';
 const mdTag=u=>MD.on?(mdRole(u)===2?' 👑':mdRole(u)===1?' 🛡':'')+(mdAct(MD.mute[u])?' 🔇':''):'';
 const mdIn=(u,n)=>{const p=AVC[u]||{},a=p.av?safeAv(p.av):'';return a?'<img alt="" src="'+a+'">':esc((String(n||'?').trim()[0]||'?').toUpperCase())};
 function vipOf(u){return !!((AVC[u]&&AVC[u].vip)||(u&&u===me&&window.__isVip&&__isVip()))}
@@ -7788,8 +7789,8 @@ html body #rul#rul#rul#rul#rul .qhd{border-bottom-color:#b8741a55!important}
   <div class="yc-name">Yagui Casino</div>
   
   <div class="yc-chips"><i style="--c:#d11a2e"></i><i style="--c:#1b1b1b"></i><i style="--c:#1d5ee8"></i><i style="--c:#a50e18"></i><i style="--c:#e0a100"></i></div>
-  <button class="yc-big rl" id="ycRul"><span class="ic"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#5a2a00" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v5.8M12 15.2V21M3 12h5.8M15.2 12H21"/></svg></span><span><b>Ruleta</b><small>Haz tus apuestas y gira</small></span></button>
-  <button class="yc-big sl" id="ycSl"><span class="ic"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#5a2a00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9 5v14M15 5v14"/><path d="M5.2 12h2M11 12h2M16.8 12h2"/><circle cx="21.6" cy="8.5" r=".9" fill="#5a2a00"/></svg></span><span><b>Tragamonedas</b><small>Gira, alinea y gana</small></span></button>
+  <button class="yg-tile rl" id="ycRul"><span class="yg-art"><span class="yg-wheel"></span><span class="yg-orb"><i></i></span></span><span class="yg-tx"><b>Ruleta</b><small>Haz tus apuestas y gira</small></span><span class="yg-go"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="#5a2a00"/></svg></span></button>
+  <button class="yg-tile sl" id="ycSl"><span class="yg-art"><span class="yg-slot"><span><svg viewBox="0 0 64 64"><use href="#sy4"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#sy4"/></svg></span><span><svg viewBox="0 0 64 64"><use href="#sy4"/></svg></span></span></span><span class="yg-tx"><b>Tragamonedas</b><small>Gira, alinea y gana</small></span><span class="yg-go"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13l11-6.5z" fill="#5a2a00"/></svg></span></button>
   <button class="yc-back" id="ycBack">Volver al inicio</button>
  </div>
 </div>
@@ -8640,13 +8641,42 @@ addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('b
  try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}
  const t=document.createElement('div');t.className='gtap';t.style.left=e.clientX+'px';t.style.top=e.clientY+'px';document.body.appendChild(t);setTimeout(()=>t.remove(),460)},{passive:true,capture:true});
 /* avisos propios: reemplazan los cuadros "Esta página dice" del navegador */
-const mk=(h,html)=>{const o=document.createElement('div');o.className='ov gdlg';o.style.zIndex=99;o.innerHTML='<div class="box"><h1></h1><p class="gdp"></p>'+html+'</div>';o.querySelector('h1').textContent=h;document.body.appendChild(o);return o};
+const mk=(h,html)=>{const o=document.createElement('div');o.className='ov gdlg';o.style.zIndex=2147483647;o.innerHTML='<div class="box"><h1></h1><p class="gdp"></p>'+html+'</div>';o.querySelector('h1').textContent=h;document.body.appendChild(o);return o};
 window.gAlert=(msg,cb)=>{const o=mk('AVISO','<button class="btn" type="button">Aceptar</button>');o.querySelector('.gdp').textContent=String(msg==null?'':msg);
  o.querySelector('button').onclick=()=>{o.remove();try{cb&&cb()}catch(e){}}};
 window.gPrompt=(msg,def)=>new Promise(res=>{const o=mk('CANTIDAD','<input class="in" inputmode="numeric" autocomplete="off"><button class="btn" type="button" data-ok>Aceptar</button><button class="btn sm" type="button" data-no>Cancelar</button>');
  o.querySelector('.gdp').textContent=String(msg||'');const i=o.querySelector('input');i.value=def==null?'':String(def);
  const done=v=>{o.remove();res(v)};o.querySelector('[data-ok]').onclick=()=>done(i.value);o.querySelector('[data-no]').onclick=()=>done(null);
  i.onkeydown=e=>{if(e.key==='Enter')done(i.value)};setTimeout(()=>{try{i.focus();i.select()}catch(e){}},60)});
+window.gConfirm=(msg,o)=>new Promise(res=>{o=o||{};const d=mk(o.title||'CONFIRMAR','<button class="btn" type="button" data-ok></button><button class="btn sm" type="button" data-no></button>');
+ d.querySelector('.gdp').textContent=String(msg||'');const ok=d.querySelector('[data-ok]'),no=d.querySelector('[data-no]');ok.textContent=o.ok||'Aceptar';no.textContent=o.no||'Cancelar';
+ const done=v=>{document.removeEventListener('keydown',kd,true);d.remove();res(v)},kd=e=>{if(e.key==='Escape'){e.preventDefault();done(false)}};
+ ok.onclick=()=>done(true);no.onclick=()=>done(false);d.addEventListener('pointerdown',e=>{if(e.target===d)done(false)});
+ document.addEventListener('keydown',kd,true);setTimeout(()=>{try{no.focus()}catch(e){}},60)});
+/* selector propio: reemplaza la lista desplegable del navegador en TODOS los <select> del juego */
+{const st=document.createElement('style');st.textContent=`.gsl{display:flex;flex-direction:column;gap:6px;max-height:min(56vh,420px);overflow:auto;-webkit-overflow-scrolling:touch;text-align:left;padding:2px}
+.gso{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(226,184,103,.32);background:rgba(255,255,255,.06);color:#fff3d6;font:700 16px/1.25 Rubik,system-ui,sans-serif;text-align:left;cursor:pointer}
+.gso:active{background:rgba(255,255,255,.14)}.gso[disabled]{opacity:.4}
+.gso i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(226,184,103,.7);display:grid;place-items:center}
+.gso[aria-selected=true]{border-color:#f0c25a;background:linear-gradient(rgba(255,214,90,.22),rgba(255,214,90,.08))}
+.gso[aria-selected=true] i{border-color:#f0c25a}.gso[aria-selected=true] i:after{content:"";width:10px;height:10px;border-radius:50%;background:#f0c25a;box-shadow:0 0 8px #f0c25a}
+.gdlg .gdp:empty{display:none}select{cursor:pointer}`;document.head.appendChild(st);
+ let open=null;
+ const pick=s=>{if(open||!s||s.disabled)return;
+  let lab=s.getAttribute('aria-label')||'';if(!lab){const l=s.closest('label');const sp=l&&l.querySelector('span');lab=sp?sp.textContent:''}
+  const d=mk('ELEGIR','<div class="gsl" role="listbox"></div><button class="btn sm" type="button" data-no>Cancelar</button>');open=d;
+  d.querySelector('.gdp').textContent=String(lab||'').trim();
+  const L=d.querySelector('.gsl'),close=()=>{document.removeEventListener('keydown',kd,true);d.remove();open=null;try{s.focus({preventScroll:true})}catch(e){}},
+   kd=e=>{if(e.key==='Escape'){e.preventDefault();close()}};
+  [...s.options].forEach((op,i)=>{const b=document.createElement('button');b.type='button';b.className='gso';b.setAttribute('role','option');b.setAttribute('aria-selected',i===s.selectedIndex?'true':'false');b.disabled=op.disabled;
+   const t=document.createElement('span');t.textContent=op.textContent;b.appendChild(t);b.appendChild(document.createElement('i'));
+   b.onclick=()=>{const ch=s.selectedIndex!==i;s.selectedIndex=i;if(ch){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}close()};L.appendChild(b)});
+  d.querySelector('[data-no]').onclick=close;d.addEventListener('pointerdown',e=>{if(e.target===d)close()});document.addEventListener('keydown',kd,true);
+  setTimeout(()=>{const a=L.querySelector('[aria-selected=true]');try{a&&a.scrollIntoView({block:'center'})}catch(e){}},30)};
+ const isS=e=>{const t=e.target;return t&&t.tagName==='SELECT'&&!t.multiple&&!(t.size>1)?t:null};
+ document.addEventListener('mousedown',e=>{if(isS(e))e.preventDefault()},true);
+ document.addEventListener('click',e=>{const s=isS(e);if(s){e.preventDefault();pick(s)}},true);
+ document.addEventListener('keydown',e=>{const s=isS(e);if(s&&!open&&(e.key==='Enter'||e.key===' '||e.key==='F4'||(e.altKey&&e.key==='ArrowDown'))){e.preventDefault();pick(s)}},true)}
 window.alert=m=>window.gAlert(m);
 })();</script>
 <style id="relleno-css">
@@ -11352,7 +11382,7 @@ root.addEventListener('click',async e=>{const b=e.target.closest('[data-a]'),a=b
  else if(a=='et'||a=='ef'||a=='ed'){const key={et:'t',ef:'f',ed:'d'}[a];S.eq[key]=S.eq[key]===b.dataset.k?'':b.dataset.k;sv();applyEq();paint()}
  else if(a=='cm'){await mkClan($('yxCn').value);toast('¡Clan creado!');paint()}
  else if(a=='cj'){await joinClan(b.dataset.id);toast('Te uniste al clan');paint()}
- else if(a=='cl'){if(confirm('¿Salir del clan?')){await leaveClan();paint()}}
+ else if(a=='cl'){if(await gConfirm('¿Salir del clan?',{title:'SALIR DEL CLAN',ok:'Salir'})){await leaveClan();paint()}}
  else if(a=='cs'){const i=$('yxCm'),t=i.value.trim();if(!t)return;if(bad(t)){toast('Mensaje no permitido');return}const f=await fbl(),n=Date.now();if(n-(i._t||0)<1500)return;i._t=n;i.value='';await f.d.push(f.R('clanchat/'+S.cid),{u:f.uid,n:myName(),m:t.slice(0,120),t:n})}
  else if(a=='cc'){if(S.cw!==wk()){S.cw=wk();give({ch:'s',t:'lea'});sv();badge();paint()}}
  else if(a=='lr'){stopW();vLive()}
@@ -12015,7 +12045,7 @@ async function toggle(kind,id){if(!need())return;const f=await fb(),M=kind=='lik
  D.querySelectorAll('#foro [data-a="'+kind+'"][data-v="'+id+'"]').forEach(b=>{b.classList.toggle('on',on);const s=b.querySelector('span');if(s&&p)s.textContent=p.lk|0});
  try{on?await f.d.set(f.R(path),true):await f.d.remove(f.R(path));if(kind=='like'){await f.d.runTransaction(f.R('social/posts/'+id+'/lk'),v=>Math.max(0,(v||0)+(on?1:-1)));if(on&&p)notif(p.u,'like',id)}}catch(e){toast(errT(e));if(on)delete M[id];else M[id]=true;if(kind=='like'&&p)p.lk=Math.max(0,(p.lk|0)+(on?-1:1));paint(1)}}
 async function follow(u){if(!need())return;const f=await fb(),on=!FG[u];try{if(on){await f.d.set(f.R('social/following/'+f.uid+'/'+u),true);await f.d.set(f.R('social/followers/'+u+'/'+f.uid),true);FG[u]=true;notif(u,'fo')}else{await f.d.remove(f.R('social/following/'+f.uid+'/'+u));await f.d.remove(f.R('social/followers/'+u+'/'+f.uid));delete FG[u]}if(cur.t=='feed'&&cur.m=='fol')cur.L=null;paint(1)}catch(e){toast(errT(e))}}
-async function delPost(id){const f=await fb(),p=PM[id];if(!p||!confirm('¿Eliminar esta publicación?'))return;const up={};up['social/posts/'+id]=null;up['social/img/'+id]=null;up['social/comments/'+id]=null;up['social/uposts/'+p.u+'/'+id]=null;(p.tg||[]).forEach(t=>up['social/tags/'+t+'/'+id]=null);
+async function delPost(id){const f=await fb(),p=PM[id];if(!p||!(await gConfirm('¿Eliminar esta publicación?',{title:'ELIMINAR',ok:'Eliminar'})))return;const up={};up['social/posts/'+id]=null;up['social/img/'+id]=null;up['social/comments/'+id]=null;up['social/uposts/'+p.u+'/'+id]=null;(p.tg||[]).forEach(t=>up['social/tags/'+t+'/'+id]=null);
  try{await f.d.update(f.root,up);delete PM[id];if(cur.L)cur.L=cur.L.filter(x=>x.id!==id);if(cur.t=='post'){cur=stack.pop()||{t:'feed',m:'all'};if(cur.L)cur.L=cur.L.filter(x=>x.id!==id)}toast('Publicación eliminada');paint(1)}catch(e){say(errT(e))}}
 async function sendCm(id){if(!need())return;const f=await fb(),x=($('foCm').value||'').trim();if(!x)return;if(window.__badMsg&&__badMsg(x))return say('Ese texto no está permitido en el foro.');if(Date.now()-lastCm<3000)return toast('Espera un momento');
  try{await f.d.push(f.R('social/comments/'+id),{u:f.uid,n:myN(),x:x.slice(0,200),t:Date.now()});await f.d.runTransaction(f.R('social/posts/'+id+'/cm'),v=>(v||0)+1);lastCm=Date.now();if(PM[id])PM[id].cm=(PM[id].cm|0)+1;await pub(f.uid);notif(PM[id]&&PM[id].u,'cm',id,x);paint(1)}catch(e){say(errT(e))}}
@@ -12061,5 +12091,109 @@ html body #yxB .card:not(#z) .yxbtn.yxw{display:flex;width:100%;max-width:none;m
 html body #yxB .card:not(#z) .yxin{display:block;width:100%;max-width:none;box-sizing:border-box;margin:0 0 4px}
 html body #yxB .card:not(#z) h4{margin:0 0 8px}
 html body #yxB .cd .rar{position:absolute;top:6px;left:8px;flex:none;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;cursor:default;pointer-events:none}
+</style>
+<style id="fix-sala-coronas">
+/* Chat: una sola corona por nombre */
+.rx-mc{display:none!important}
+html body #rvOv .rv-t small:has(.bdg.ba) .md-own{display:none!important}
+html body #rvOv .rv-t small .md-own,html body #rvOv .rv-t small .md-adm{display:inline-block;font-style:normal;font-size:.95em;line-height:1;margin-left:3px;vertical-align:middle}
+</style>
+<style id="fix-sala-asientos">
+@layer lounge{
+/* Asiento ocupado: avatar de tamaño estable sobre la silla */
+html body #rvOv .lg-stage .rm-s.on[data-seat] b{
+  width:calc(var(--iw)*.09)!important;
+  box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 12px rgba(255,190,70,.5),0 7px 9px rgba(0,0,0,.55)!important;
+}
+/* Nombre: debajo del avatar, sobre el cojín de la silla (antes flotaba encima y tapaba la mesa) */
+html body #rvOv .lg-stage .rm-s.on[data-seat] small{
+  top:var(--ay)!important;bottom:auto!important;
+  transform:translate(-50%,calc(var(--iw)*.053))!important;
+  max-width:190%!important;
+  font:700 calc(var(--iw)*.031)/1.2 Rubik,system-ui,sans-serif!important;
+  padding:.14em .65em .14em .5em!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.55)!important;
+}
+html body #rvOv .lg-stage .rm-s.on[data-seat="8"] small{left:calc(var(--ax) + 22%)!important}
+/* Indicador de micrófono: círculo perfecto (antes quedaba ovalado) con icono */
+html body #rvOv .lg-stage .rm-s.on[data-seat] b .rm-mk{
+  width:30%!important;height:auto!important;aspect-ratio:1/1!important;min-width:0!important;
+  right:-4%!important;bottom:-2%!important;
+  display:grid!important;place-items:center;border:2px solid #1b0508!important;
+}
+html body #rvOv .lg-stage .rm-s.on[data-seat] b .rm-mk::before{
+  content:"";display:block;width:62%;height:62%;background:#fff;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+html body #rvOv .lg-stage .rm-s.on.muted[data-seat] b .rm-mk::after{
+  content:"";position:absolute;left:50%;top:50%;width:84%;height:2px;border-radius:2px;background:#fff;
+  transform:translate(-50%,-50%) rotate(-45deg);box-shadow:0 0 0 1px rgba(0,0,0,.55);
+}
+}
+</style>
+<style id="yg-game-ui">
+/* ===== Menú del casino: tarjetas de juego ===== */
+.yg-tile{position:relative;z-index:2;display:flex;align-items:center;gap:12px;width:min(92vw,360px);height:128px;margin-top:18px;padding:0 12px;border:0;border-radius:26px;color:#fff3c8;text-align:left;font:inherit;cursor:pointer;overflow:hidden;isolation:isolate;flex:none;-webkit-tap-highlight-color:transparent;
+ background:var(--bg);box-shadow:0 0 0 3px #3a2200,0 0 0 5px #e8b84a,0 0 0 7px #3a2200,0 12px 22px 4px #000b,inset 0 2px 0 #fff5,inset 0 -18px 30px #0007;transition:transform .12s,box-shadow .12s}
+.yg-tile.rl{--bg:radial-gradient(ellipse at 28% 40%,#1f9a56,#0e5c30 60%,#07351b)}
+.yg-tile.sl{--bg:radial-gradient(ellipse at 28% 40%,#7a3be0,#3e1a92 60%,#1f0a52)}
+.yg-tile::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(45deg,#ffffff0a 0 6px,transparent 6px 12px)}
+.yg-tile::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:3;pointer-events:none;background:linear-gradient(100deg,transparent,#fff6,transparent);transform:skewX(-20deg);animation:ygShine 4.5s ease-in-out infinite}
+.yg-tile.sl::after{animation-delay:1.6s}
+.yg-tile:active{transform:scale(.95)}
+@keyframes ygShine{0%,55%{left:-60%}100%{left:130%}}
+.yg-art{position:relative;flex:none;width:90px;height:90px}
+.yg-wheel{position:absolute;inset:0;border-radius:50%;animation:ygSpin 14s linear infinite;
+ background:radial-gradient(circle,#fff3b0 0 7%,#c8861a 8% 15%,#2a1206 16% 44%,#e8b84a 45% 49%,transparent 50%),repeating-conic-gradient(#c4122f 0 10deg,#141414 10deg 20deg);
+ box-shadow:0 0 0 4px #e8b84a,0 0 0 7px #4a2a00,0 6px 14px #000c}
+.yg-orb{position:absolute;inset:0;animation:ygSpinR 4.2s linear infinite}
+.yg-orb i{position:absolute;left:50%;top:7px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bbb);box-shadow:0 1px 3px #000}
+@keyframes ygSpin{to{transform:rotate(360deg)}}@keyframes ygSpinR{to{transform:rotate(-360deg)}}
+.yg-art:has(.yg-slot){width:100px}
+.yg-slot{position:absolute;inset:8px 0;display:flex;gap:3px;padding:5px;border-radius:12px;background:linear-gradient(160deg,#fff3bd,#b8801c 30%,#ffe189 55%,#7a4e06);box-shadow:0 0 0 3px #3a2200,0 6px 12px #000c}
+.yg-slot>span{flex:1;min-width:0;display:grid;place-items:center;border-radius:5px;overflow:hidden;background:linear-gradient(#bdb59a,#fff9e4 28% 72%,#bdb59a)}
+.yg-slot svg{width:100%;height:84%;animation:ygBob 2.2s ease-in-out infinite}
+.yg-slot>span:nth-child(2) svg{animation-delay:-.7s}.yg-slot>span:nth-child(3) svg{animation-delay:-1.4s}
+@keyframes ygBob{0%,100%{transform:translateY(-16%)}50%{transform:translateY(16%)}}
+.yg-tx{flex:1;min-width:0}
+.yg-tx b{display:block;white-space:nowrap;font:900 26px/1.1 Georgia,"Times New Roman",serif;background:linear-gradient(#fffbe0,#ffd45a 50%,#c88a14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #1a0d00)}
+.yg-tile.sl .yg-tx b{font-size:21px}
+.yg-tx small{display:block;margin-top:4px;font-size:12.5px;line-height:1.25;color:#fff3c8;opacity:.92}
+.yg-go{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#fff3b0,#e0a93a);box-shadow:inset 0 -3px 0 #a86a10,0 0 0 3px #3a2200;animation:ygPulse 1.6s ease-in-out infinite}
+@keyframes ygPulse{50%{box-shadow:inset 0 -3px 0 #a86a10,0 0 0 3px #3a2200,0 0 16px 4px #ffd45a}}
+#ycHub.on .yg-tile{animation:ygIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+#ycHub.on .yg-tile.sl{animation-delay:.1s}
+@keyframes ygIn{from{transform:translateY(28px) scale(.9);opacity:0}}
+html body #ycHub .yc-back{border-radius:999px;background:linear-gradient(#3d140a,#1b0603)!important;border:2px solid #c8913c!important;letter-spacing:.5px}
+
+/* ===== Dentro de los juegos: interfaz tipo juego (HUD flotante, sin barras de página) ===== */
+#ycSlot.on,#rul:not(.hide):not(.rfull){animation:ygFade .28s ease-out}
+@keyframes ygFade{from{opacity:0;transform:scale(1.03)}}
+#ycSlot::after,#rul:not(.hide):not(.rfull)::after{content:"";position:fixed;inset:8px;z-index:4;pointer-events:none;border:2px solid #b8741a;border-radius:26px;box-shadow:0 0 0 2px #3a2200,inset 0 0 40px #000a,0 0 14px #ffb53a55}
+html body #ycSlot .yt-top{position:absolute;top:0;left:0;right:0;z-index:6;background:none!important;border:0!important;box-shadow:none!important;padding:max(16px,calc(env(safe-area-inset-top) + 8px)) 20px 0;pointer-events:none}
+#ycSlot .yt-top>*{pointer-events:auto}
+#ycSlot .yt-h{display:none}
+#ycSlot .yt-gems{margin-left:auto}
+html body #ycSlot .yt-body{display:flex;border:0!important;padding:calc(max(16px,env(safe-area-inset-top)) + 56px) 10px max(22px,env(safe-area-inset-bottom))!important}
+#ycSlot .yt-body>#slM,#ycSlot .yt-body>#slP{margin:auto;width:100%;max-width:600px}
+/* botón volver: icono redondo en vez de botón de texto */
+.yt-back,#ycRulBack{font-size:0!important;width:42px;height:42px;padding:0!important;border-radius:50%!important;border:2px solid #c8913c!important;background:linear-gradient(#5a1a14,#240805)!important;box-shadow:0 3px 0 #120301,0 6px 12px #0008;position:relative}
+.yt-back::before,#ycRulBack::before{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;background:#ffe9a0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4 7 12l8 8' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 4 7 12l8 8' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.yt-back:active,#ycRulBack:active{transform:translateY(2px);box-shadow:0 1px 0 #120301}
+html body #ycRulBack{top:max(16px,calc(env(safe-area-inset-top) + 8px));left:20px;z-index:6}
+.yt-help,.yc-help,#ycSlot .yt-help{width:40px;height:40px;background:linear-gradient(#5a1a14,#240805)!important;box-shadow:0 3px 0 #120301,0 6px 12px #0008}
+/* ruleta: título como rótulo, mesa de paño verde, aviso tipo pantalla LED */
+html body #rul:not(.rfull) .qhd{margin:0 0 4px;justify-content:center}
+html body #rul:not(.rfull) .qhd .qcrest{display:none}
+html body #rul:not(.rfull) .qhd h1{font-size:24px;letter-spacing:4px;filter:drop-shadow(0 2px 0 #3a1c00) drop-shadow(0 0 12px #ffb53a88)}
+html body #rul:not(.rfull) .qhd .qi{top:-34px;right:6px;width:40px;height:40px;background:linear-gradient(#5a1a14,#240805);box-shadow:0 3px 0 #120301,0 6px 12px #0008}
+html body #rul:not(.rfull) .rwheel{padding:7px;border-radius:50%;background:radial-gradient(circle,#4a2a12 60%,#e8b84a 61% 64%,#4a2a12 65%);box-shadow:0 0 0 3px #3a2200,0 12px 24px #000b!important}
+html body #rul:not(.rfull) #rMsg{padding:8px 12px;border-radius:14px;background:#0a0302;border:2px solid #8a5a16;box-shadow:inset 0 2px 8px #000;color:#ffc24a;font:800 14px/1.2 "Courier New",monospace;text-shadow:0 0 8px #ff9d00;text-align:center}
+html body #rul:not(.rfull) #rTable{margin-top:10px;padding:10px 8px 6px;border-radius:24px;border:3px solid #e8b84a;background:radial-gradient(ellipse at 50% 0,#1f9a56,#0e5c30 65%,#07351b);box-shadow:0 0 0 3px #3a2200,inset 0 0 34px #000a,0 10px 20px #0009}
+html body #rul:not(.rfull) #rTable .rl-act{background:#07351bee!important;border:2px solid #e8b84a!important}
+html body #rul:not(.rfull) #rGo{border-radius:999px;font-size:19px;letter-spacing:2px;box-shadow:0 4px 0 #6b3d00,0 0 18px #ffb53a88!important}
+.yo-tabs{border-radius:999px!important;border:2px solid #8a5a16!important;background:#150402!important}
+.yo-tabs button{border-radius:999px!important}
 </style>
 </body></html>
