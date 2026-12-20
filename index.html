@@ -5301,7 +5301,7 @@ html body #rvOv .md-an .rv-inp{flex:1;min-width:0;height:44px;margin:0}
 html body #rvOv .md-an .rv-b{flex:none;min-height:44px;padding:0 14px}
 html body #rvOv .rv-dbox>.rv-b[data-v=acc]{display:block;margin:10px auto 0;min-width:220px}
 </style>
-<style id="afk-css">#afkB{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 34px);transform:translateX(-50%);z-index:40;display:none;padding:8px 14px;border-radius:999px;background:linear-gradient(#a867f3,#671ac0);border:2px solid #deaeff;color:#fff;font:800 13px/1.1 Rubik,system-ui,sans-serif;box-shadow:0 4px 0 #370f66,0 8px 14px #0006;white-space:nowrap;pointer-events:none}#afkB.on{display:block;animation:afkP 1.4s ease-in-out infinite}@keyframes afkP{50%{transform:translateX(-50%) scale(1.05)}}
+<style id="afk-css">#afkB{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;display:none;padding:14px 22px;border-radius:22px;max-width:80%;text-align:center;background:linear-gradient(#a867f3,#671ac0);border:2px solid #deaeff;color:#fff;font:800 16px/1.3 Rubik,system-ui,sans-serif;box-shadow:0 4px 0 #370f66,0 8px 14px #0006;white-space:normal;pointer-events:none}#afkB.on{display:block;animation:afkP 1.4s ease-in-out infinite}@keyframes afkP{50%{transform:translate(-50%,-50%) scale(1.05)}}
 #quitBar{position:absolute;left:6px;right:6px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:39;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;pointer-events:none}#quitBar span{padding:4px 9px;border-radius:999px;background:#000b;border:2px solid var(--c,#fff);color:#fff;font:800 11px/1 Rubik,system-ui,sans-serif}
 #ivCard{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-160%);z-index:80;width:min(94vw,460px);display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:20px;background:linear-gradient(180deg,rgba(124,54,205,.97),rgba(54,14,99,.98));border:2px solid #deaeff;box-shadow:0 8px 24px #000a;transition:transform .35s cubic-bezier(.2,1.2,.4,1);color:#fff;font:700 14px/1.25 Rubik,system-ui,sans-serif}
 #ivCard.on{transform:translate(-50%,0)}#ivCard .ivt{flex:1;min-width:0}#ivCard small{display:block;opacity:.85;font-weight:600;font-size:12px;margin-top:2px}
@@ -5309,7 +5309,7 @@ html body #rvOv .rv-dbox>.rv-b[data-v=acc]{display:block;margin:10px auto 0;min-
 #ivCard .ok{background:linear-gradient(#6df07a,#1a9a2f);box-shadow:0 4px 0 #0c5a1a}#ivCard .no{background:linear-gradient(#b984f5,#751fd7);box-shadow:0 4px 0 #390f68}</style>
 <script id="afk-js">(()=>{let afk=0,k='',t=0,B=null;
 const bar=()=>{if(B&&B.isConnected)return B;const f=document.querySelector('.frame');if(!f)return null;B=document.createElement('div');B.id='afkB';B.textContent='🤖 Un robot juega por ti · toca la pantalla para volver';f.appendChild(B);return B};
-const set=v=>{afk=v?1:0;window.__afk=afk;const b=bar();if(b)b.classList.toggle('on',!!afk);if(afk){k='';try{if(!document.documentElement.classList.contains('yx-menu'))showToast('Tardaste en tirar los dados: un robot juega por ti hasta que vuelvas a tocar.')}catch(e){}}};
+const set=v=>{afk=v?1:0;window.__afk=afk;const b=bar();if(b)b.classList.toggle('on',!!afk);if(afk){k='';}};
 window.__afkOn=()=>set(1);
 const wake=e=>{if(!afk)return;set(0)};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,wake,true));
