@@ -929,7 +929,7 @@ LS.get=k=>{const v=g(k);if(!W[k]||v===null)return v;const x=g(k+'_s');
  if(x===sg(k,v))return v;
  const b=g(k+'_b'),r=b!==null&&sg(k,b)===x?b:W[k][0];st(k,r);st(k+'_s',sg(k,r));st(k+'_b',r);return r}})();
 
-const NM=['Verde','Amarillo','Azul','Rojo'],CL=['#2e9e3e','#a01aff','#2f6fe4','#e53935'];
+const NM=['Verde','Amarillo','Azul','Rojo'],CL=['#2e9e3e','#f2b200','#2f6fe4','#e53935'];
 const mix=(c,a)=>{const n=parseInt(c.slice(1),16),f=s=>{let v=n>>s&255;v=a>0?v+(255-v)*a:v*(1+a);return Math.round(v).toString(16).padStart(2,'0')};return'#'+f(16)+f(8)+f(0)};
 const rot=(u,v,p)=>{for(;p>0;p--)[u,v]=[-v,u];return[u,v]};
 const cell=i=>{i=(i%68+68)%68;const s=i/17|0,k=i%17;return rot(...(k<8?[1,k-9]:k<16?[k-6,-1]:[9,0]),s)};
@@ -942,14 +942,14 @@ function defs(){let d='<defs>';CL.forEach((c,p)=>{d+=`<radialGradient id="g${p}"
  return d+'<radialGradient id="hole" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dca4ff"/><stop offset="1" stop-color="#8810ec"/></linearGradient></defs>'}
 function pawns(prev,H){let s='';for(let p=0;p<4;p++)for(let i=0;i<4;i++){const sh='<ellipse cx="1.5" cy="8.5" rx="8.5" ry="3" fill="#000" opacity=".35"/>';if(prev){const[u,v]=uv(p,-1,i),[x,y]=H?H[p][i]:PX(u,v);s+=`<g transform="translate(${x},${y-1}) scale(1.2)">${sh}${pawn(p,1)}</g>`}else s+=`<g class="pc" id="pc${p}${i}"><g transform="scale(1.2)">${sh}<circle class="hl" r="14" fill="none" stroke="#fff"/>${pawn(p)}</g></g>`}return s}
 function boardStr(prev){
- if(SKT&&BT.some(b=>b.id==SKT))return defs()+boardT(SKT)+pawns(prev,HOLE4);
- if(SK8)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD8}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk8)+crossN()+lanesFx(FXP.sk8)+pawns(prev,RH(HOLE8));
- if(SK7)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD7}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk7)+crossN()+lanesFx(FXP.sk7)+pawns(prev,RH(HOLE7));
- if(SK6)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD6}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk6)+crossN()+lanesFx(FXP.sk6)+pawns(prev,RH(HOLE6));
- if(SK5)return defs()+board5()+pawns(prev,HOLE4);
-  if(SK4)return defs()+board4()+pawns(prev,HOLE4);
- if(SK3)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD3}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk3)+cross3()+lanesFx(FXP.sk3)+pawns(prev,RH(HOLE3));
- if(SK2)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD2}" x="0" y="0" width="380" height="380"/></g>`+fxDefs()+cross()+lanesFx(FXP.sk2)+pawns(prev,RH(HOLE));
+ if(SKT&&BT.some(b=>b.id==SKT))return defs()+boardT(SKT)+(window.__tint?__tint():'')+pawns(prev,HOLE4);
+ if(SK8)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD8}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk8)+crossN()+lanesFx(FXP.sk8)+(window.__tint?__tint():'')+pawns(prev,RH(HOLE8));
+ if(SK7)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD7}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk7)+crossN()+lanesFx(FXP.sk7)+(window.__tint?__tint():'')+pawns(prev,RH(HOLE7));
+ if(SK6)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD6}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk6)+crossN()+lanesFx(FXP.sk6)+(window.__tint?__tint():'')+pawns(prev,RH(HOLE6));
+ if(SK5)return defs()+board5()+(window.__tint?__tint():'')+pawns(prev,HOLE4);
+  if(SK4)return defs()+board4()+(window.__tint?__tint():'')+pawns(prev,HOLE4);
+ if(SK3)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD3}" x="0" y="0" width="380" height="380"/></g>`+cellsFxAll(FXP.sk3)+cross3()+lanesFx(FXP.sk3)+(window.__tint?__tint():'')+pawns(prev,RH(HOLE3));
+ if(SK2)return defs()+`<g transform="rotate(${-VR*90} 190 190)"><image href="${BD2}" x="0" y="0" width="380" height="380"/></g>`+fxDefs()+cross()+lanesFx(FXP.sk2)+(window.__tint?__tint():'')+pawns(prev,RH(HOLE));
 let s=defs()+'<rect width="380" height="380" fill="#f8f3fc"/>';
  for(let p=0;p<4;p++){const c=CL[p],[cx,cy]=PX(...rot(5.5,-5.5,p));
   s+=rc(p,1.5,-9.5,8,8,`url(#n${p})`)+`<circle cx="${cx}" cy="${cy}" r="${R1}" fill="#fff" opacity=".14"/><circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".75"/><circle cx="${cx}" cy="${cy}" r="${R2}" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/>`;
@@ -962,7 +962,7 @@ let s=defs()+'<rect width="380" height="380" fill="#f8f3fc"/>';
   s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="0" fill="${sp?`url(#l${i/17|0})`:safe(i)?'#f1dcff':'#fff'}" stroke="#b9b2a2" stroke-width=".8"/>`;
   s+=sp?star(x+w/2,y+h/2,'#fff','#0004'):safe(i)?star(x+w/2,y+h/2,'url(#gold)','#770acd'):`<text x="${x+w/2}" y="${y+h/2+3}" font-size="8" text-anchor="middle" fill="#8a8579" font-family="system-ui">${i+1}</text>`}
  s+='<rect x="1" y="1" width="378" height="378" fill="none" stroke="#622997" stroke-width="2"/>';
- return s+pawns(prev,null)}
+ return s+(window.__tint?__tint():'')+pawns(prev,null)}
 const vbox=()=>(SK4||SK5||SKT)?'-16 -16 412 412':'0 0 380 380';
 function board(){$('bd').setAttribute('viewBox',vbox());$('bd').innerHTML=boardStr();document.querySelector('.frame').classList.toggle('skin',SK2||SK3||SK4||SK5||SK6||SK7||SK8||SKT)}
 const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t,rnd=()=>1+Math.random()*6|0;
@@ -984,7 +984,7 @@ const BT=[];
 let SKT='',OWNT={};const shopSaveT=()=>{if(window.__rs)return;try{LS.set('parchis_boardt',JSON.stringify({own:OWNT,eq:SKT}))}catch(e){}};
 try{const z=JSON.parse(LS.get('parchis_boardt')||'{}');OWNT=z.own&&typeof z.own=='object'?z.own:{};SKT=OWNT[z.eq]&&BT.some(b=>b.id==z.eq)?z.eq:'';if(SK2||SK3||SK4||SK5||SK6||SK7||SK8)SKT=''}catch(e){}
 function crossN(){let s='';for(let i=0;i<68;i++)if(safe(i)){const[u,v]=cell(i),[x,y]=PXA(u,v),[x2,y2]=PXB(u,v),cx=(x+x2)/2,cy=(y+y2)/2;s+=i%17==4?star(cx,cy,CL[i/17|0],'#1a1008'):star(cx,cy,'url(#gold)','#390467')}return s}
-const CL0=CL.slice(),NM0=NM.slice(),applySkin=()=>{if(window.__nbApply&&window.__nbApply())return;CL.splice(0,4,...((SK3||SK6||SK7||SK8)?['#a01aff','#2f6fe4','#e53935','#2e9e3e']:(SK2||SK4||SK5||SKT)?['#a01aff','#2e9e3e','#e53935','#2f6fe4']:CL0));NM.splice(0,4,...((SK3||SK6||SK7||SK8)?['Amarillo','Azul','Rojo','Verde']:(SK2||SK4||SK5||SKT)?['Amarillo','Verde','Rojo','Azul']:NM0))};
+const __modColors=()=>{if(!(window.__modOn&&__modOn('colores')))return;const M={'#f2b200':['#a01aff','Morado'],'#a01aff':['#a01aff','Morado'],'#2e9e3e':['#24222b','Negro'],'#2f6fe4':['#35b8f5','Celeste'],'#e53935':['#8b9099','Gris']};CL.forEach((c,p)=>{const m=M[c];if(m){CL[p]=m[0];NM[p]=m[1]}})};window.__tint=()=>window.__modOn&&__modOn('colores')?[0,1,2,3].map(p=>rc(p,1.5,-9.5,8,8,CL[p],.72)+rc(p,-.5,-8.5,1,7,CL[p],.85)+`<polygon points="${[[-1.5,-1.5],[1.5,-1.5],[0,0]].map(([a,b])=>PX(...rot(a,b,p)).join(',')).join(' ')}" fill="${CL[p]}" opacity=".85"/>`).join(''):'';const CL0=CL.slice(),NM0=NM.slice(),applySkin=()=>{if(window.__nbApply&&window.__nbApply()){__modColors();return}CL.splice(0,4,...((SK3||SK6||SK7||SK8)?['#a01aff','#2f6fe4','#e53935','#2e9e3e']:(SK2||SK4||SK5||SKT)?['#a01aff','#2e9e3e','#e53935','#2f6fe4']:CL0));NM.splice(0,4,...((SK3||SK6||SK7||SK8)?['Amarillo','Azul','Rojo','Verde']:(SK2||SK4||SK5||SKT)?['Amarillo','Verde','Rojo','Azul']:NM0));__modColors()};window.__modsApply=applySkin;
 let SPAN=false;try{SPAN=localStorage.getItem('parchis_mode')=='es'}catch(e){}
 /* ===== MODO ESPAÑOL · DOS dados (estilo Yalla Parchís) =====
    5 en un dado o suma 5 = salir (obligatorio; 5+5 saca dos) · doble = repites turno y debes abrir tu barrera
@@ -5001,7 +5001,8 @@ function rvOpen(){if(window.__canRooms&&!__canRooms())return window.__ageNotice&
 setInterval(()=>{try{window.__musHold&&__musHold('room',!!RV.room)}catch(e){}},1000);
 function rvClose(){rvLeave(1);if(RV.lu){RV.lu();RV.lu=null}if(RV.pu){RV.pu();RV.pu=null}if(RV.au){RV.au();RV.au=null}RV.cfgOnly=null;if(RV.ov)RV.ov.classList.remove('on')}
 window.__rxSend=m=>{if(!(window.__royal&&__royal.isMe())||!RV.room)return;return push(R('roomchat/'+RV.room.id),{u:me,n:nameNow(),m:String(m).slice(0,200),t:Date.now()}).catch(()=>0)};
-async function rvSend(q){if(window.__rxFreeze&&!(window.__god&&__god()))return rvMsg('El creador congeló el chat un momento.');const i=$('rvI'),m=String(q||(i&&i.value)||'').trim().slice(0,160);if(!m||!me||!RV.room)return;if(MD.on&&mdAct(MD.mute[me])&&!(window.__god&&__god()))return rvMsg('Estás silenciado '+(MD.mute[me].u?'hasta '+mdWhen(MD.mute[me].u):'en esta sala')+'.');if(Date.now()-RV.last<1500)return rvMsg('Espera un momento…');if(bad(m))return rvMsg('Mensaje bloqueado: lenguaje inapropiado.');RV.last=Date.now();if(!q&&i)i.value='';rvMsg('');try{await push(R('roomchat/'+RV.room.id),{u:me,n:nameNow(),m,t:Date.now()})}catch(e){rvMsg('No se pudo enviar ('+((e&&e.code)||'error')+').')}}
+async let RA={};setInterval(async()=>{if(!RV.room){RA={};return}const id=RV.room.id;try{const v=(await get(R('racc/'+id))).val()||{};if(RV.room&&RV.room.id===id)RA={...v,id}}catch(e){}},4000);
+function rvSend(q){if(window.__rxFreeze&&!(window.__god&&__god()))return rvMsg('El creador congeló el chat un momento.');const i=$('rvI'),m=String(q||(i&&i.value)||'').trim().slice(0,160);if(!m||!me||!RV.room)return;if(MD.on&&mdAct(MD.mute[me])&&!(window.__god&&__god()))return rvMsg('Estás silenciado '+(MD.mute[me].u?'hasta '+mdWhen(MD.mute[me].u):'en esta sala')+'.');if(Date.now()-RV.last<1500)return rvMsg('Espera un momento…');if(bad(m))return rvMsg('Mensaje bloqueado: lenguaje inapropiado.');if(RA.id===RV.room.id&&!mdRole(me)&&!(window.__god&&__god())){if(RA.oc)return rvMsg('Solo el dueño y los admins pueden escribir.');if(RA.nl&&/https?:|www\.|\.(com|net|org|do)\b/i.test(m))return rvMsg('En esta sala no se permiten enlaces.');if(RA.s&&Date.now()-RV.last<RA.s*1000)return rvMsg('Modo lento: espera '+RA.s+' s entre mensajes.')}RV.last=Date.now();if(!q&&i)i.value='';rvMsg('');try{await push(R('roomchat/'+RV.room.id),{u:me,n:nameNow(),m,t:Date.now()})}catch(e){rvMsg('No se pudo enviar ('+((e&&e.code)||'error')+').')}}
 async function rvClick(e){const t=e.target;if(t.closest('#rvX'))return rvClose();if(t.closest('#rvBk'))return rvLeave();if(t.closest('#rvS'))return rvSend();
   const b=t.closest('[data-v]');if(!b)return;const k=b.dataset.v,id=b.dataset.id;
   if(k==='in'){const r=RM[id]||{};return rvEnter(id,String(r.n||'Sala').slice(0,24))}
@@ -5085,10 +5086,13 @@ async function mdAccess(){if(!MD.on||!mdRole(me))return;let a={};try{a=(await ge
   +'<label class="ac-f"><span>Solo usuarios VIP ⭐</span>'+yn('acV',a.v)+'</label>'
   +'<label class="ac-f"><span>Sala cerrada (nadie nuevo entra)</span>'+yn('acC',a.c)+'</label>'
   +'<label class="ac-f"><span>Máximo de personas a la vez (0 = sin límite)</span><input id="acM" class="rv-inp" type="number" inputmode="numeric" min="0" max="999" placeholder="0" value="'+(a.m?(a.m|0):'')+'"></label>'
+  +'<label class="ac-f"><span>Modo lento (segundos entre mensajes)</span><input id="acS" class="rv-inp" type="number" min="0" max="120" value="'+(a.s?(a.s|0):'')+'"></label>'
+  +'<label class="ac-f"><span>Solo dueño y admins escriben</span>'+yn('acO',a.oc)+'</label>'
+  +'<label class="ac-f"><span>Bloquear enlaces</span>'+yn('acN',a.nl)+'</label>'
   +'<div id="mdMs" class="rv-ne"></div><div class="md-a"><button class="rv-b g" data-m="as" type="button">Guardar acceso</button><button class="rv-b" data-m="x" type="button">Cerrar</button></div></div>')}
 async function mdAccSave(){if(!MD.on||!mdRole(me))return;const g=i=>($(i)||{}).value,o={};
  const l=Math.max(0,Math.min(999,+g('acL')|0)),m=Math.max(0,Math.min(999,+g('acM')|0));
- if(l)o.l=l;if(g('acV')==='1')o.v=1;if(g('acC')==='1')o.c=1;if(m)o.m=m;
+ if(l)o.l=l;if(g('acV')==='1')o.v=1;if(g('acC')==='1')o.c=1;const sl=Math.max(0,Math.min(120,+g('acS')|0));if(sl)o.s=sl;if(g('acO')==='1')o.oc=1;if(g('acN')==='1')o.nl=1;if(m)o.m=m;
  try{if(Object.keys(o).length){o.b=me;o.bn=nameNow().slice(0,20);o.t=Date.now();await set(R('racc/'+MD.id),o)}else await remove(R('racc/'+MD.id));MD.acc=o;mdMsg(Object.keys(o).length?'✔ Acceso guardado':'✔ Sin restricciones: entra cualquiera',1)}
  catch(er){mdMsg('No se pudo guardar ('+((er&&er.code)||'error')+'). Agrega la regla de Firebase «racc».')}}
 async function mdAddAdmin(){if(!MD.on||mdRole(me)!==2)return;const nm=String(($('mdAn')||{}).value||'').trim().slice(0,30);if(!nm)return mdMsg('Escribe el nombre de usuario.');
@@ -5767,7 +5771,7 @@ function nbStr(B,prev){
  let s=defs()+'<g transform="rotate('+(-VR*90)+' 190 190)"><image href="'+nbImg(B)+'" x="0" y="0" width="380" height="380" preserveAspectRatio="none"/></g>';
  s+=solid(B);
  if(B.ct<1){const x1=PX(-1.5,0)[0],x2=PX(1.5,0)[0],A=Math.min(x1,x2),Z=Math.max(x1,x2);s+='<clipPath id="nbc"><rect x="'+A+'" y="'+A+'" width="'+(Z-A)+'" height="'+(Z-A)+'"/></clipPath><g clip-path="url(#nbc)"><g transform="rotate('+(-VR*90)+' 190 190)"><image href="'+nbImg(B)+'" x="0" y="0" width="380" height="380" preserveAspectRatio="none"/></g></g>'}
- s+=tri(B.ct)+cellsFxAll(B.fx)+crossN()+lanesFx(B.fx)+pawns(prev,RH(B.holes));
+ s+=tri(B.ct)+cellsFxAll(B.fx)+crossN()+lanesFx(B.fx)+(window.__tint?__tint():'')+pawns(prev,RH(B.holes));
  return s}
 try{const _bs=boardStr;boardStr=function(prev){const B=get(cur);return B?nbStr(B,prev):_bs.apply(this,arguments)}}catch(e){}
 try{const _b=board;board=function(){const r=_b.apply(this,arguments);try{const f=document.querySelector('.frame');if(f&&cur)f.classList.add('skin')}catch(e){}return r}}catch(e){}
@@ -12275,7 +12279,7 @@ D.addEventListener('keydown',e=>{if(!SY)return;if(e.key=='Escape'){e.stopPropaga
 
 D.addEventListener('keydown',e=>{if(e.key=='Escape'&&O.classList.contains('on'))O.classList.remove('on')});
 async function open(){O.classList.add('on');$('foB').innerHTML='<div class="fpane"><div class="fload"><i class="spin"></i></div></div>';tabs();try{await TO(fb(),25000);setTab(tab)}catch(e){$('foB').innerHTML='<div class="fpane">'+errH(e)+'</div>'}}
-const inj=()=>{const s=$('yxSea');if(!s)return;let b=$('yxFor');if(!b){b=D.createElement('button');b.id='yxFor';b.type='button';b.setAttribute('aria-label','Foro');b.innerHTML=IC.hub+'<i></i>';D.body.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();open()},true)}
+const inj=()=>{const s=$('yxSea');if(!s)return;let b=$('yxFor');if(!b){b=D.createElement('button');b.id='yxFor';b.type='button';b.setAttribute('aria-label','Mods');b.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 4a2 2 0 0 1 4 0v2h5v5h-2a2 2 0 0 0 0 4h2v5h-5v-2a2 2 0 0 0-4 0v2H4v-5h2a2 2 0 0 0 0-4H4V6h5z"/></svg><i style="display:none"></i>';D.body.appendChild(b);b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();window.yxMods()},true)}
  b.classList.toggle('on',s.classList.contains('on'));try{const r=s.getBoundingClientRect();if(r.width){b.style.width=r.width+'px';b.style.height=r.height+'px';b.style.top=(r.bottom+10)+'px';b.style.right=(innerWidth-r.right)+'px'}}catch(e){}};
 inj();setInterval(inj,2500);setTimeout(poll,4000);setInterval(poll,90000);
 })();</script>
@@ -12694,4 +12698,34 @@ html body .ov:not(.hide):not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):n
 html body .ov:not(.hide) .box:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8),html body .fx-ov.on .fx-box:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8){animation:yxSoft .2s ease-out both!important}
 html body .fx-ov.on:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8){animation:gFade .2s ease-out both}
 </style>
+<style>
+#yxM{position:fixed;inset:0;z-index:2147483000;background:#14081f;color:#f3e8ff;font-family:system-ui,sans-serif;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px;display:none}
+#yxM .w{max-width:430px;margin:auto}#yxM header{display:flex;justify-content:space-between;align-items:center}
+#yxM button{border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:#a01aff;color:#fff}
+#yxM .c{background:#241236;border:1px solid #59308a;border-radius:16px;padding:14px;margin-top:12px}
+#yxM .d{display:flex;gap:8px;margin:10px 0}#yxM .d i{width:30px;height:30px;border-radius:50%;border:2px solid #fff8}
+#yxM progress{width:100%;height:14px;accent-color:#c77dff}
+#yxM .sw2{width:64px;border-radius:30px;background:#4a3a5c;font-size:20px;filter:grayscale(1)}#yxM .sw2[aria-checked=true]{background:#ffc93c;filter:none}
+</style>
+<script>(()=>{
+/* Para añadir un mod: agregar un objeto a MODS */
+const MODS=[{id:'colores',n:'Colores especiales del tablero',t:'Morado, negro, azul cielo y gris para el tablero clásico.',mb:4,c:['#a01aff','#24222b','#35b8f5','#8b9099']}];
+const get=()=>{try{return JSON.parse(localStorage.getItem('yx_mods'))||{}}catch(e){return{}}};
+let st=get();const busy={};
+const save=()=>{try{localStorage.setItem('yx_mods',JSON.stringify(st))}catch(e){}};
+window.__modOn=id=>!!(st[id]&&st[id].on);
+const O=document.createElement('div');O.id='yxM';O.setAttribute('role','dialog');O.setAttribute('aria-label','Mods');
+function draw(){O.innerHTML='<div class="w"><header><h2>🧩 Mods</h2><button data-x>Cerrar</button></header>'+MODS.map(m=>{const x=st[m.id],p=busy[m.id];
+ return '<div class="c"><b>'+m.n+'</b><div class="d">'+m.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><p>'+m.t+' · '+m.mb+' MB</p>'+
+ (p!=null?'<progress max="'+m.mb+'" value="'+p+'"></progress><small>Descargando… '+p.toFixed(1)+' / '+m.mb+' MB</small>':
+ x?'<button class="sw2" role="switch" aria-label="Activar '+m.n+'" aria-checked="'+!!x.on+'" data-t="'+m.id+'">💡</button> <small>'+(x.on?'Activado':'Desactivado')+'</small>':
+ '<button data-g="'+m.id+'">Descargar</button>')+'</div>'}).join('')+'</div>'}
+O.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-x')){O.style.display='none';return}
+ const t=b.dataset.t,g=b.dataset.g;
+ if(t){st[t].on=!st[t].on;save();try{window.__modsApply&&__modsApply()}catch(e){}draw()}
+ if(g&&busy[g]==null){const m=MODS.find(m=>m.id===g);busy[g]=0;draw();const iv=setInterval(()=>{busy[g]=Math.min(m.mb,busy[g]+.1);if(busy[g]>=m.mb){clearInterval(iv);delete busy[g];st[g]={on:false};save()}draw()},100)}});
+try{window.__modsApply&&__modsApply()}catch(e){}
+window.yxMods=()=>{if(!O.isConnected)document.body.appendChild(O);draw();O.style.display='block'};
+})();</script>
 </body></html>
