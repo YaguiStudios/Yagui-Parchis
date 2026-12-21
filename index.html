@@ -4626,6 +4626,34 @@ function decorate(){D.querySelectorAll('#top .card,#bot .card').forEach(c=>{c.qu
 refresh();
 })();</script>
 
+<script id="voz-respaldo">
+/* ---- Respaldo del chat de voz: varias rutas, reconexión inmediata y reproducción segura ---- */
+window.YXVoz=(()=>{
+/* RELÉ (TURN): pon aquí los datos de tu proveedor. Sin esto, algunas redes móviles no conectan. Ejemplo:
+   {urls:['turn:TU-SERVIDOR:3478','turns:TU-SERVIDOR:443?transport=tcp'],username:'USUARIO',credential:'CLAVE'} */
+const TURN=[];
+const STUN=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+const live=new Set(),MAX=8;
+/* desde el 2.º reintento, si hay relé, se fuerza a pasar por él */
+const cfg=n=>Object.assign({iceServers:STUN.concat(TURN)},n>1&&TURN.length?{iceTransportPolicy:'relay'}:{});
+function watch(p,u,tries,alive,forget,redo,giveUp){let t=0;
+ const drop=()=>{clearTimeout(t);live.delete(h);if(!alive())return;forget();try{p.close()}catch(e){}
+  const n=tries[u]=(tries[u]||0)+1;if(n>MAX){if(giveUp&&p.remoteDescription)giveUp();return}
+  setTimeout(()=>redo(n),Math.min(1500*(n-1),10000))};
+ const wait=ms=>{clearTimeout(t);t=setTimeout(drop,ms)};
+ const h={p,alive,retry:()=>{tries[u]=0;drop()}};live.add(h);
+ p.onconnectionstatechange=()=>{const s=p.connectionState;
+  if(s==='connected'){clearTimeout(t);tries[u]=0}else if(s==='disconnected')wait(2500);else if(s==='failed'||s==='closed')drop()};
+ wait(12000)}
+function revive(){live.forEach(h=>{if(!h.alive())live.delete(h);else if(h.p.connectionState!=='connected')h.retry()})}
+const pending=new Set();let armed=false;
+const unlock=()=>{armed=false;pending.forEach(a=>{pending.delete(a);if(a.isConnected)play(a)})};
+function play(a,warn){const r=a.play();if(r)r.catch(()=>{if(!a.isConnected)return;pending.add(a);if(!armed){armed=true;document.addEventListener('pointerdown',unlock,{once:true});if(warn)warn()}})}
+const resume=()=>{document.querySelectorAll('audio').forEach(a=>{if(a.srcObject&&a.paused)play(a)})};
+window.addEventListener('online',revive);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){resume();revive()}});
+return{cfg,watch,play}})();
+</script>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import{getAuth,initializeAuth,browserLocalPersistence,browserSessionPersistence,inMemoryPersistence,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,deleteUser}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -4764,9 +4792,9 @@ const SEATS=9,GIFTS=`🌹 Rosa 1;🌷 Tulipán 1;🌼 Margarita 1;🍬 Caramelo 
 let RC=null,gU=null,gId=null;
 function rmDrop(c,u){if(c.vad)delete c.vad[u];const p=c.inn[u];if(p){try{p.close()}catch(e){}delete c.inn[u]}c.au=c.au.filter(a=>{if(a._u===u){try{a.remove()}catch(e){}return false}return true})}
 function rmLeave(){const c=RC;if(!c)return;try{window.__tkClose&&window.__tkClose()}catch(e){}RC=null;{const gm=$('rmG');if(gm)gm.classList.remove('on','fresh');document.body.classList.remove('rmg-open')}c.un.forEach(f=>{try{f()}catch(e){}});Object.values(c.out).concat(Object.values(c.inn)).forEach(p=>{try{p.close()}catch(e){}});c.au.forEach(a=>{try{a.remove()}catch(e){}});if(c.mic)c.mic.getTracks().forEach(t=>t.stop());if(c.mine!=null)remove(R('rseats/'+c.id+'/'+c.mine)).catch(()=>0);remove(R('rpres/'+c.id+'/'+me)).catch(()=>0);remove(R('rsig/'+c.id+'/'+me)).catch(()=>0);const p=$('rmP');if(p)p.remove()}
-async function rmOffer(c,u){if(c.out[u]||!c.mic)return;const p=new RTCPeerConnection(ICE);c.out[u]=p;c.mic.getTracks().forEach(t=>p.addTrack(t,c.mic));
+async function rmOffer(c,u,n){if(c.out[u]||!c.mic)return;const p=new RTCPeerConnection(YXVoz.cfg(n));c.out[u]=p;c.mic.getTracks().forEach(t=>p.addTrack(t,c.mic));
  p.onicecandidate=e=>{if(e.candidate)c.sg(u,{k:'co',d:JSON.stringify(e.candidate)})};
- p.onconnectionstatechange=()=>{const st=p.connectionState;if(st==='connected'&&c.tries)c.tries[u]=0;if(st==='failed'||st==='closed'){try{p.close()}catch(e){}if(c.out[u]!==p)return;delete c.out[u];if(st==='failed'){c.tries=c.tries||{};c.tries[u]=(c.tries[u]||0)+1;if(c.tries[u]<=3)setTimeout(()=>{if(RC===c&&c.mic&&c.pres&&c.pres[u])rmOffer(c,u)},1500*c.tries[u]);else rvMsg('No se pudo conectar la voz con una persona. Prueba con otra red (Wi‑Fi o datos).')}}};
+ YXVoz.watch(p,u,c.tries=c.tries||{},()=>RC===c&&c.out[u]===p,()=>{delete c.out[u]},k=>{if(RC===c&&c.mic&&c.pres&&c.pres[u])rmOffer(c,u,k)},()=>rvMsg('No se pudo conectar la voz con una persona. Prueba con otra red (Wi‑Fi o datos).'));
  try{const o=await p.createOffer();await p.setLocalDescription(o);c.sg(u,{k:'o',d:JSON.stringify(o)})}catch(e){}}
 
 /* Indicador de quién habla: detecta volumen del audio de cada persona sentada y marca su asiento con .talk */
@@ -4778,8 +4806,8 @@ setInterval(()=>{const c=RC;if(!c||!c.vad)return;const now=Date.now();
  const P=$('rmP');if(!P)return;
  for(let i=0;i<SEATS;i++){const x=c.seats[i],el=P.querySelector('.rm-s[data-seat="'+i+'"]');if(!el)continue;const v=x&&c.vad[x.u];el.classList.toggle('talk',!!(v&&now-v.t<450))}},100);
 async function rmSig1(c,m){const u=m.f,d=m.d?JSON.parse(m.d):null;
- if(m.k==='o'){rmDrop(c,u);const p=new RTCPeerConnection(ICE);c.inn[u]=p;p.onicecandidate=e=>{if(e.candidate)c.sg(u,{k:'ci',d:JSON.stringify(e.candidate)})};
-  p.ontrack=e=>{let a=c.au.find(x=>x._u===u);if(!a){a=document.createElement('audio');a._u=u;a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);c.au.push(a)}a.srcObject=e.streams[0];a.muted=!!(MD.on&&mdAct(MD.mute[u]));a.play().catch(()=>{const go=()=>a.play().catch(()=>0);document.addEventListener('pointerdown',go,{once:true});rvMsg('Toca la pantalla para escuchar la voz.')});try{if(VAC&&VAC.state==='suspended')VAC.resume();rmVad(c,u,e.streams[0])}catch(e2){}};
+ if(m.k==='o'){rmDrop(c,u);const p=new RTCPeerConnection(YXVoz.cfg());c.inn[u]=p;p.onicecandidate=e=>{if(e.candidate)c.sg(u,{k:'ci',d:JSON.stringify(e.candidate)})};
+  p.ontrack=e=>{let a=c.au.find(x=>x._u===u);if(!a){a=document.createElement('audio');a._u=u;a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);c.au.push(a)}a.srcObject=e.streams[0];a.muted=!!(MD.on&&mdAct(MD.mute[u]));YXVoz.play(a,()=>rvMsg('Toca la pantalla para escuchar la voz.'));try{if(VAC&&VAC.state==='suspended')VAC.resume();rmVad(c,u,e.streams[0])}catch(e2){}};
   await p.setRemoteDescription(d);const an=await p.createAnswer();await p.setLocalDescription(an);c.sg(u,{k:'a',d:JSON.stringify(an)})}
  else if(m.k==='a'){const p=c.out[u];if(p&&p.signalingState==='have-local-offer'){await p.setRemoteDescription(d);for(const x of p.pend||[])await p.addIceCandidate(x).catch(()=>0);p.pend=null}}
  else if(m.k==='co'){const p=c.inn[u];if(p)await p.addIceCandidate(d).catch(()=>0)}
@@ -8902,7 +8930,6 @@ const h=$('hShop').onclick;$('hShop').onclick=function(){const r=h&&h.apply(this
 <script id="vc-js">
 /* ---- Voz en partidas: micrófono + silenciar a cada jugador (botones flotantes y movibles) ---- */
 (function(){
-const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 let V=null;
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const msg=t=>{try{if(window.showToast){showToast(t);return}}catch(e){}try{alert(t)}catch(e){}};
@@ -8931,18 +8958,18 @@ function start(mid){stop();if(window.__canVoice&&!__canVoice())return;const X=OL
  V.un.push(X.onChildAdded(X.R(path+uid),s=>{const m=s.val()||{};X.remove(s.ref).catch(()=>0);if(!V||V.others.indexOf(m.f)<0)return;const v=V;v.q[m.f]=(v.q[m.f]||Promise.resolve()).then(()=>sig(v,m)).catch(()=>0)}));
  paint()}
 function stop(){const v=V;if(!v)return;V=null;v.un.forEach(f=>{try{f()}catch(e){}});Object.values(v.out).concat(Object.values(v.inn)).forEach(p=>{try{p.close()}catch(e){}});Object.values(v.au).forEach(a=>{try{a.srcObject=null;a.remove()}catch(e){}});if(v.mic)v.mic.getTracks().forEach(t=>t.stop());try{v.X.remove(v.X.R(v.path+v.uid)).catch(()=>0)}catch(e){}paint()}
-async function offer(v,u){if(!v.mic||v.out[u])return;const p=new RTCPeerConnection(ICE);v.out[u]=p;v.mic.getTracks().forEach(t=>p.addTrack(t,v.mic));
+async function offer(v,u,n){if(!v.mic||v.out[u])return;const p=new RTCPeerConnection(YXVoz.cfg(n));v.out[u]=p;v.mic.getTracks().forEach(t=>p.addTrack(t,v.mic));
  p.onicecandidate=e=>{if(e.candidate)v.sg(u,{k:'co',d:JSON.stringify(e.candidate)})};
- p.onconnectionstatechange=()=>{if(p.connectionState==='failed'||p.connectionState==='closed'){try{p.close()}catch(e){}if(v.out[u]===p)delete v.out[u]}};
+ YXVoz.watch(p,u,v.tries=v.tries||{},()=>V===v&&v.out[u]===p,()=>{delete v.out[u]},k=>{if(V===v)offer(v,u,k)},()=>msg('No se pudo conectar la voz con '+(v.names[u]||'un jugador')+'. Prueba con otra red (Wi‑Fi o datos).'));
  try{const o=await p.createOffer();await p.setLocalDescription(o);v.sg(u,{k:'o',d:JSON.stringify(o)})}catch(e){}}
 async function sig(v,m){if(V!==v)return;if(window.__canVoice&&!__canVoice())return;const u=m.f,d=m.d?JSON.parse(m.d):null;
- if(m.k==='o'){if(v.inn[u]){try{v.inn[u].close()}catch(e){}}const p=v.inn[u]=new RTCPeerConnection(ICE);
+ if(m.k==='o'){if(v.inn[u]){try{v.inn[u].close()}catch(e){}}const p=v.inn[u]=new RTCPeerConnection(YXVoz.cfg());
   p.onicecandidate=e=>{if(e.candidate)v.sg(u,{k:'ci',d:JSON.stringify(e.candidate)})};
-  p.ontrack=e=>{let a=v.au[u];if(!a){a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);v.au[u]=a}a.srcObject=e.streams[0];a.muted=!!v.muted[u];a.play().catch(()=>0)};
+  p.ontrack=e=>{let a=v.au[u];if(!a){a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);v.au[u]=a}a.srcObject=e.streams[0];a.muted=!!v.muted[u];YXVoz.play(a,()=>msg('Toca la pantalla para escuchar la voz.'))};
   await p.setRemoteDescription(d);const an=await p.createAnswer();await p.setLocalDescription(an);v.sg(u,{k:'a',d:JSON.stringify(an)})}
- else if(m.k==='a'){const p=v.out[u];if(p&&p.signalingState==='have-local-offer')await p.setRemoteDescription(d)}
- else if(m.k==='co'){const p=v.inn[u];if(p)await p.addIceCandidate(d)}
- else if(m.k==='ci'){const p=v.out[u];if(p)await p.addIceCandidate(d)}}
+ else if(m.k==='a'){const p=v.out[u];if(p&&p.signalingState==='have-local-offer'){await p.setRemoteDescription(d);for(const x of p.pend||[])await p.addIceCandidate(x).catch(()=>0);p.pend=null}}
+ else if(m.k==='co'){const p=v.inn[u];if(p)await p.addIceCandidate(d).catch(()=>0)}
+ else if(m.k==='ci'){const p=v.out[u];if(p){if(p.remoteDescription)await p.addIceCandidate(d).catch(()=>0);else(p.pend=p.pend||[]).push(d)}}}
 async function toggleMic(){if(window.__canVoice&&!__canVoice())return window.__ageNotice&&__ageNotice('voz');const v=V;if(!v)return msg(NOHUM);
  if(v.mic){v.on=v.on?0:1;v.mic.getAudioTracks().forEach(t=>t.enabled=!!v.on);return paint()}
  if(v.busy)return;
