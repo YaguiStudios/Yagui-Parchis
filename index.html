@@ -1312,6 +1312,8 @@ const SKINS=[{x:'2',own:()=>OWN2,on:()=>SK2,pr:BOARD_PRICE2},{x:'3',own:()=>OWN3
 function shopUI(){$('sbal').innerHTML=C(coins);$('sgem').innerHTML=G(gems);const l=document.querySelector('.shl');SKINS.slice().sort((a,b)=>a.pr-b.pr).forEach(s=>{const x=s.x,o=s.own(),k=s.on(),b=$('shBuy'+x),w=$('shSw'+x);l.appendChild(b.closest('.shi'));b.hidden=o;w.hidden=!o;if(!o){b.innerHTML=G(s.pr);b.disabled=gems<s.pr;$('shMsg'+x).textContent='Sin comprar'}else{w.setAttribute('aria-checked',k);$('shMsg'+x).textContent=k?'Activo':'Desactivado'}})}
 const shDone=()=>{if(SK2||SK3||SK4||SK5||SK6||SK7||SK8)SKT='';shopSaveT();shopSave2();shopSave3();shopSave4();shopSave5();shopSave6();shopSave7();shopSave8();applySkin();shopUI()};
 let PV=null;const skinURL=k=>{const o=[SK2,SK3,SK4,SK5,SK6,SK7,SK8];let s,vb;const t0=SKT;SKT='';const v0=VR;VR=0;SK2=k==2;SK3=k==3;SK4=k==4;SK5=k==5;SK6=k==6;SK7=k==7;SK8=k==8;applySkin();try{s=boardStr(1);vb=vbox()}finally{SK2=o[0];SK3=o[1];SK4=o[2];SK5=o[3];SK6=o[4];SK7=o[5];SK8=o[6];VR=v0;SKT=t0;applySkin()}return URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'">'+s+'</svg>'],{type:'image/svg+xml'}))},prevs=()=>({});
+const __cls=boardStr;window.__modPreview=cols=>{const o=[SK2,SK3,SK4,SK5,SK6,SK7,SK8,SKT],v=VR,c=CL.slice(),on=window.__modOn;let t;try{SK2=SK3=SK4=SK5=SK6=SK7=SK8=false;SKT='';VR=0;const M={'#f2b200':cols[0],'#a01aff':cols[0],'#2e9e3e':cols[1],'#2f6fe4':cols[2],'#e53935':cols[3]};CL.splice(0,4,...CL0.map(k=>M[k]||k));window.__modOn=()=>true;t=__cls(1)}finally{[SK2,SK3,SK4,SK5,SK6,SK7,SK8,SKT]=o;VR=v;CL.splice(0,4,...c);window.__modOn=on}
+return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="380" height="380" viewBox="0 0 380 380">'+t+'</svg>')};
 $('shBuy2').onclick=()=>{if(OWN2||gems<BOARD_PRICE2)return;gems-=BOARD_PRICE2;saveG();OWN2=SK2=true;SK3=SK4=SK5=false;save();updBal();sfx.coin();shDone()};
 $('shBuy3').onclick=()=>{if(OWN3||gems<BOARD_PRICE3)return;gems-=BOARD_PRICE3;saveG();OWN3=SK3=true;SK2=SK4=SK5=false;save();updBal();sfx.coin();shDone()};
 
@@ -5773,7 +5775,13 @@ function nbStr(B,prev){
  if(B.ct<1){const x1=PX(-1.5,0)[0],x2=PX(1.5,0)[0],A=Math.min(x1,x2),Z=Math.max(x1,x2);s+='<clipPath id="nbc"><rect x="'+A+'" y="'+A+'" width="'+(Z-A)+'" height="'+(Z-A)+'"/></clipPath><g clip-path="url(#nbc)"><g transform="rotate('+(-VR*90)+' 190 190)"><image href="'+nbImg(B)+'" x="0" y="0" width="380" height="380" preserveAspectRatio="none"/></g></g>'}
  s+=tri(B.ct)+cellsFxAll(B.fx)+crossN()+lanesFx(B.fx)+(window.__tint?__tint():'')+pawns(prev,RH(B.holes));
  return s}
-try{const _bs=boardStr;boardStr=function(prev){const B=get(cur);return B?nbStr(B,prev):_bs.apply(this,arguments)}}catch(e){}
+/* tablero del mod: acabado "Cielo y Nubes" con los colores del mod */
+function modStr(prev){const B=get('cielo'),t=window.__tint;let s;try{window.__tint=null;s=nbStr(B,prev)}finally{window.__tint=t}
+ const H=RH(B.holes),pw=pawns(prev,H);let d='';H.forEach((h,p)=>{const x=(h[0][0]+h[3][0])/2,y=(h[0][1]+h[3][1])/2;d+='<circle cx="'+x+'" cy="'+y+'" r="39" fill="url(#g'+p+')" stroke="#fff" stroke-width="2.5"/>'});
+ return s.replace(pw,()=>d+pw).split(nbImg(B)).join(B.img)}
+window.__modBoard=()=>{const c=CL.slice(),v=VR;let s;const M={'#f2b200':'#a01aff','#a01aff':'#a01aff','#2e9e3e':'#24222b','#2f6fe4':'#35b8f5','#e53935':'#8b9099'};try{VR=0;CL.splice(0,4,...CL0.map(k=>M[k]||k));s=modStr(1)}finally{VR=v;CL.splice(0,4,...c)}
+ return'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="380" height="380" viewBox="0 0 380 380">'+s+'</svg>')};
+try{const _bs=boardStr;boardStr=function(prev){const B=get(cur);if(B)return nbStr(B,prev);if(window.__modOn&&__modOn('colores')&&!(SK2||SK3||SK4||SK5||SK6||SK7||SK8||SKT))return modStr(prev);return _bs.apply(this,arguments)}}catch(e){}
 try{const _b=board;board=function(){const r=_b.apply(this,arguments);try{const f=document.querySelector('.frame');if(f&&cur)f.classList.add('skin')}catch(e){}return r}}catch(e){}
 const cache={};
 function nbURL(id){if(cache[id])return cache[id];const B=get(id),oc=CL.slice(),on=NM.slice(),v0=VR;let s;VR=0;CL.splice(0,4,...B.cl);NM.splice(0,4,...B.nm);try{window.__nbD=1;s=nbStr(B,1)}finally{window.__nbD=0;VR=v0;CL.splice(0,4,...oc);NM.splice(0,4,...on)}
@@ -12699,33 +12707,76 @@ html body .ov:not(.hide) .box:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#
 html body .fx-ov.on:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7):not(#_8){animation:gFade .2s ease-out both}
 </style>
 <style>
-#yxM{position:fixed;inset:0;z-index:2147483000;background:#14081f;color:#f3e8ff;font-family:system-ui,sans-serif;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px;display:none}
-#yxM .w{max-width:430px;margin:auto}#yxM header{display:flex;justify-content:space-between;align-items:center}
-#yxM button{border:0;border-radius:12px;padding:11px 16px;font-weight:800;background:#a01aff;color:#fff}
-#yxM .c{background:#241236;border:1px solid #59308a;border-radius:16px;padding:14px;margin-top:12px}
-#yxM .d{display:flex;gap:8px;margin:10px 0}#yxM .d i{width:30px;height:30px;border-radius:50%;border:2px solid #fff8}
-#yxM progress{width:100%;height:14px;accent-color:#c77dff}
-#yxM .sw2{width:64px;border-radius:30px;background:#4a3a5c;font-size:20px;filter:grayscale(1)}#yxM .sw2[aria-checked=true]{background:#ffc93c;filter:none}
+#yxM{position:fixed;inset:0;z-index:2147483000;overflow:auto;display:none;color:#fff;font-family:var(--y-font,Outfit),system-ui,sans-serif;background:radial-gradient(90% 55% at 50% 0,#7a2fd0,#2a0d52 55%,#14062b);padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+#yxM .yw{max-width:430px;margin:auto}
+#yxM .yh{display:flex;align-items:center;gap:14px}
+#yxM h2{margin:0;font-size:30px;font-weight:900;text-shadow:0 3px 0 #3d0f73}
+#yxM button{border:2px solid #e3bcff;font:900 17px var(--y-font,Outfit),system-ui,sans-serif;color:#fff;cursor:pointer;background:linear-gradient(#c46bff,#7b16d9);box-shadow:0 5px 0 #43097d,0 10px 18px #0007,inset 0 2px 0 #fff6;transition:translate .1s,scale .1s}
+#yxM button:active{translate:0 4px;scale:.97}
+#yxM .yb{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;padding:0}
+#yxM .yb svg{width:28px}
+#yxM .ycard{display:flex;width:100%;align-items:center;gap:14px;text-align:left;margin-top:22px;padding:12px;border-radius:22px;animation:yxin .45s cubic-bezier(.2,1.4,.4,1)}
+#yxM .ycard img{width:124px;height:124px;flex:none;border-radius:12px;border:3px solid #e3bcff;animation:yxf 3s ease-in-out infinite}
+#yxM .ycard span{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#yxM .ycard b{font-size:19px;line-height:1.2}
+#yxM .ycard small{background:#0005;border-radius:20px;padding:4px 12px}
+#yxM .yshow{position:relative;max-width:300px;margin:18px auto;padding:14px;border-radius:26px;background:linear-gradient(#ffffff2e,#ffffff0a);border:2px solid #e3bcff88;box-shadow:0 0 40px #b45cff88;animation:yxin .45s cubic-bezier(.2,1.4,.4,1)}
+#yxM .yshow img{display:block;width:100%;border-radius:14px;animation:yxf 4s ease-in-out infinite}
+#yxM .ybox{border-radius:22px;padding:16px;background:#12042acc;border:2px solid #9d4ee0;margin-bottom:18px;line-height:1.5}
+#yxM h3{margin:0 0 8px;font-size:22px;color:#ffd76a}
+#yxM p{margin:0 0 12px}
+#yxM .yrow{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:15px}
+#yxM .yrow i{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;vertical-align:middle;margin-right:8px}
+#yxM .ygo{display:flex;width:100%;justify-content:center;gap:10px;align-items:center;padding:17px;border-radius:20px;font-size:20px;background:linear-gradient(90deg,#1fbf5b,#7df59a,#1fbf5b);background-size:200% 100%;border-color:#d4ffdf;box-shadow:0 6px 0 #0c6b30;text-shadow:0 2px 0 #0c6b30;animation:yxg 2s linear infinite,yxbeat 1.4s ease-in-out infinite}
+#yxM .ygo svg{width:28px;animation:yxj .8s ease-in-out infinite}
+#yxM .yoff{width:100%;padding:17px;border-radius:20px}
+#yxM .ybar{height:26px;border-radius:20px;background:#0007;border:2px solid #e3bcff;overflow:hidden}
+#yxM .ybar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#1fbf5b 0 12px,#7df59a 12px 24px);background-size:34px 34px;animation:yxb .6s linear infinite}
+#yxM .ybar+p{text-align:center;margin-top:8px}
+@keyframes yxf{50%{translate:0 -6px}}
+@keyframes yxj{50%{translate:0 -5px}}
+@keyframes yxin{from{opacity:0;translate:0 40px;scale:.85}}
+@keyframes yxg{to{background-position:-200% 0}}
+@keyframes yxbeat{50%{scale:1.04}}
+@keyframes yxp{50%{box-shadow:0 0 26px #b85cff}}
+@keyframes yxb{to{background-position:34px 0}}
+/* Animaciones del resto del juego */
+.btn,.opt{transition:scale .12s,filter .2s}
+.btn:active,.opt:active{scale:.93;filter:brightness(1.25)}
+.btn{animation:yxglow 2.4s ease-in-out infinite}
+.ov:not(.hide)>.box{animation:yxin .45s cubic-bezier(.2,1.4,.4,1)}
+.logo{animation:yxlogo 3s ease-in-out infinite}
+@keyframes yxglow{50%{filter:brightness(1.18)}}
+@keyframes yxlogo{50%{translate:0 -7px;filter:drop-shadow(0 0 14px #c77dff)}}
+@media (prefers-reduced-motion:reduce){#yxM *,.btn,.logo,.ov>.box{animation:none!important}}
 </style>
 <script>(()=>{
 /* Para añadir un mod: agregar un objeto a MODS */
-const MODS=[{id:'colores',n:'Colores especiales del tablero',t:'Morado, negro, azul cielo y gris para el tablero clásico.',mb:4,c:['#a01aff','#24222b','#35b8f5','#8b9099']}];
-const get=()=>{try{return JSON.parse(localStorage.getItem('yx_mods'))||{}}catch(e){return{}}};
-let st=get();const busy={};
-const save=()=>{try{localStorage.setItem('yx_mods',JSON.stringify(st))}catch(e){}};
+const MODS=[{id:'colores',n:'Colores especiales del tablero',t:'Tu tablero clásico se convierte en un tablero de cielo y nubes, con casas, caminos y centro en morado, negro, celeste y gris.',mb:4,c:[['#a01aff','Morado','reemplaza al amarillo'],['#24222b','Negro','reemplaza al verde'],['#35b8f5','Celeste','reemplaza al azul'],['#8b9099','Gris','reemplaza al rojo']]}];
+let st={};try{st=JSON.parse(localStorage.getItem('yx_mods'))||{}}catch(e){}
+const busy={},save=()=>{try{localStorage.setItem('yx_mods',JSON.stringify(st))}catch(e){}};
 window.__modOn=id=>!!(st[id]&&st[id].on);
+const ico=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 const O=document.createElement('div');O.id='yxM';O.setAttribute('role','dialog');O.setAttribute('aria-label','Mods');
-function draw(){O.innerHTML='<div class="w"><header><h2>🧩 Mods</h2><button data-x>Cerrar</button></header>'+MODS.map(m=>{const x=st[m.id],p=busy[m.id];
- return '<div class="c"><b>'+m.n+'</b><div class="d">'+m.c.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><p>'+m.t+' · '+m.mb+' MB</p>'+
- (p!=null?'<progress max="'+m.mb+'" value="'+p+'"></progress><small>Descargando… '+p.toFixed(1)+' / '+m.mb+' MB</small>':
- x?'<button class="sw2" role="switch" aria-label="Activar '+m.n+'" aria-checked="'+!!x.on+'" data-t="'+m.id+'">💡</button> <small>'+(x.on?'Activado':'Desactivado')+'</small>':
- '<button data-g="'+m.id+'">Descargar</button>')+'</div>'}).join('')+'</div>'}
+let cur=null;const imgs={},img=m=>imgs[m.id]||(imgs[m.id]=window.__modBoard());
+function draw(){const m=MODS.find(m=>m.id===cur);
+ const head='<div class="yh"><button class="yb" data-back aria-label="Retroceder">'+ico('M15 5l-7 7 7 7')+'</button><h2>'+(m?'Información':'Mods')+'</h2></div>';
+ if(!m){O.innerHTML='<div class="yw">'+head+MODS.map(m=>'<button class="ycard" data-open="'+m.id+'"><img alt="" src="'+img(m)+'"><span><b>'+m.n+'</b><small>'+(busy[m.id]!=null?'Descargando':st[m.id]?(st[m.id].on?'Activado':'Descargado'):m.mb+' MB')+'</small></span></button>').join('')+'</div>';return}
+ const x=st[m.id];
+ O.innerHTML='<div class="yw">'+head+'<div class="yshow"><img alt="Tablero con el mod aplicado" src="'+img(m)+'"></div><div class="ybox"><h3>'+m.n+'</h3><p>'+m.t+'</p>'+m.c.map(c=>'<div class="yrow"><span><i style="background:'+c[0]+'"></i><b>'+c[1]+'</b></span><small>'+c[2]+'</small></div>').join('')+'<div class="yrow"><span>Tamaño</span><b>'+m.mb+' MB</b></div></div>'+
+ (busy[m.id]!=null?'<div class="ybar"><i id="yb-'+m.id+'"></i></div><p id="yt-'+m.id+'" aria-live="polite">Descargando…</p>':
+ x?'<button class="yoff" role="switch" aria-checked="'+!!x.on+'" data-t="'+m.id+'">'+(x.on?'Quitar mod':'Activar mod')+'</button>':
+ '<button class="ygo" data-g="'+m.id+'">'+ico('M12 4v11m-5-5 5 5 5-5M5 20h14')+'Descargar</button>')+'</div>'}
+function load(m){busy[m.id]=0;draw();const iv=setInterval(()=>{const v=busy[m.id]=Math.min(m.mb,busy[m.id]+.1),b=document.getElementById('yb-'+m.id);
+ if(b){b.style.width=v/m.mb*100+'%';document.getElementById('yt-'+m.id).textContent='Descargando… '+v.toFixed(1)+' de '+m.mb+' MB'}
+ if(v>=m.mb){clearInterval(iv);delete busy[m.id];st[m.id]={on:false};save();draw()}},100)}
 O.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-x')){O.style.display='none';return}
+ if(b.hasAttribute('data-back')){if(cur){cur=null;draw()}else O.style.display='none';return}
+ if(b.dataset.open){cur=b.dataset.open;O.scrollTop=0;draw();return}
  const t=b.dataset.t,g=b.dataset.g;
  if(t){st[t].on=!st[t].on;save();try{window.__modsApply&&__modsApply()}catch(e){}draw()}
- if(g&&busy[g]==null){const m=MODS.find(m=>m.id===g);busy[g]=0;draw();const iv=setInterval(()=>{busy[g]=Math.min(m.mb,busy[g]+.1);if(busy[g]>=m.mb){clearInterval(iv);delete busy[g];st[g]={on:false};save()}draw()},100)}});
+ if(g&&busy[g]==null)load(MODS.find(m=>m.id===g))});
 try{window.__modsApply&&__modsApply()}catch(e){}
-window.yxMods=()=>{if(!O.isConnected)document.body.appendChild(O);draw();O.style.display='block'};
+window.yxMods=()=>{cur=null;if(!O.isConnected)document.body.appendChild(O);draw();O.style.display='block'};
 })();</script>
 </body></html>
