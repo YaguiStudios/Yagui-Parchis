@@ -4405,7 +4405,7 @@ ico(hPlay,SV.play);ico(hBen,SV.gift);ico(hRul,SV.roul);ico(hShop,SV.shop);ico(hS
 
 /* ---------- 5) barra inferior ---------- */
 const nav=D.createElement('nav');nav.className='gh-nav';nav.setAttribute('aria-label','Navegación principal');
-const items=[['home','Inicio'],['rank','Ranking'],['friends','Amigos'],['chat','Chat'],['exit','Salir']];
+const items=[['home','Inicio'],['rank','Ranking'],['friends','Amigos'],['exit','Salir']];
 nav.innerHTML=items.map((it,i)=>'<button type="button" class="gh-nv'+(i?'':' on')+'" data-k="'+it[0]+'"'+(i?'':' aria-current="page"')+'>'+NV[it[0]]+'<span>'+it[1]+'</span></button>').join('');
 main.appendChild(nav);
 home.appendChild(main);
@@ -4766,7 +4766,7 @@ function rmDrop(c,u){if(c.vad)delete c.vad[u];const p=c.inn[u];if(p){try{p.close
 function rmLeave(){const c=RC;if(!c)return;try{window.__tkClose&&window.__tkClose()}catch(e){}RC=null;{const gm=$('rmG');if(gm)gm.classList.remove('on','fresh');document.body.classList.remove('rmg-open')}c.un.forEach(f=>{try{f()}catch(e){}});Object.values(c.out).concat(Object.values(c.inn)).forEach(p=>{try{p.close()}catch(e){}});c.au.forEach(a=>{try{a.remove()}catch(e){}});if(c.mic)c.mic.getTracks().forEach(t=>t.stop());if(c.mine!=null)remove(R('rseats/'+c.id+'/'+c.mine)).catch(()=>0);remove(R('rpres/'+c.id+'/'+me)).catch(()=>0);remove(R('rsig/'+c.id+'/'+me)).catch(()=>0);const p=$('rmP');if(p)p.remove()}
 async function rmOffer(c,u){if(c.out[u]||!c.mic)return;const p=new RTCPeerConnection(ICE);c.out[u]=p;c.mic.getTracks().forEach(t=>p.addTrack(t,c.mic));
  p.onicecandidate=e=>{if(e.candidate)c.sg(u,{k:'co',d:JSON.stringify(e.candidate)})};
- p.onconnectionstatechange=()=>{if(p.connectionState==='failed'||p.connectionState==='closed'){try{p.close()}catch(e){}if(c.out[u]===p)delete c.out[u]}};
+ p.onconnectionstatechange=()=>{const st=p.connectionState;if(st==='connected'&&c.tries)c.tries[u]=0;if(st==='failed'||st==='closed'){try{p.close()}catch(e){}if(c.out[u]!==p)return;delete c.out[u];if(st==='failed'){c.tries=c.tries||{};c.tries[u]=(c.tries[u]||0)+1;if(c.tries[u]<=3)setTimeout(()=>{if(RC===c&&c.mic&&c.pres&&c.pres[u])rmOffer(c,u)},1500*c.tries[u]);else rvMsg('No se pudo conectar la voz con una persona. Prueba con otra red (Wi‑Fi o datos).')}}};
  try{const o=await p.createOffer();await p.setLocalDescription(o);c.sg(u,{k:'o',d:JSON.stringify(o)})}catch(e){}}
 
 /* Indicador de quién habla: detecta volumen del audio de cada persona sentada y marca su asiento con .talk */
@@ -4779,11 +4779,11 @@ setInterval(()=>{const c=RC;if(!c||!c.vad)return;const now=Date.now();
  for(let i=0;i<SEATS;i++){const x=c.seats[i],el=P.querySelector('.rm-s[data-seat="'+i+'"]');if(!el)continue;const v=x&&c.vad[x.u];el.classList.toggle('talk',!!(v&&now-v.t<450))}},100);
 async function rmSig1(c,m){const u=m.f,d=m.d?JSON.parse(m.d):null;
  if(m.k==='o'){rmDrop(c,u);const p=new RTCPeerConnection(ICE);c.inn[u]=p;p.onicecandidate=e=>{if(e.candidate)c.sg(u,{k:'ci',d:JSON.stringify(e.candidate)})};
-  p.ontrack=e=>{let a=c.au.find(x=>x._u===u);if(!a){a=document.createElement('audio');a._u=u;a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);c.au.push(a)}a.srcObject=e.streams[0];a.muted=!!(MD.on&&mdAct(MD.mute[u]));a.play().catch(()=>0);try{rmVad(c,u,e.streams[0])}catch(e2){}};
+  p.ontrack=e=>{let a=c.au.find(x=>x._u===u);if(!a){a=document.createElement('audio');a._u=u;a.autoplay=true;a.setAttribute('playsinline','');document.body.appendChild(a);c.au.push(a)}a.srcObject=e.streams[0];a.muted=!!(MD.on&&mdAct(MD.mute[u]));a.play().catch(()=>{const go=()=>a.play().catch(()=>0);document.addEventListener('pointerdown',go,{once:true});rvMsg('Toca la pantalla para escuchar la voz.')});try{if(VAC&&VAC.state==='suspended')VAC.resume();rmVad(c,u,e.streams[0])}catch(e2){}};
   await p.setRemoteDescription(d);const an=await p.createAnswer();await p.setLocalDescription(an);c.sg(u,{k:'a',d:JSON.stringify(an)})}
- else if(m.k==='a'){const p=c.out[u];if(p&&p.signalingState==='have-local-offer')await p.setRemoteDescription(d)}
- else if(m.k==='co'){const p=c.inn[u];if(p)await p.addIceCandidate(d)}
- else if(m.k==='ci'){const p=c.out[u];if(p)await p.addIceCandidate(d)}}
+ else if(m.k==='a'){const p=c.out[u];if(p&&p.signalingState==='have-local-offer'){await p.setRemoteDescription(d);for(const x of p.pend||[])await p.addIceCandidate(x).catch(()=>0);p.pend=null}}
+ else if(m.k==='co'){const p=c.inn[u];if(p)await p.addIceCandidate(d).catch(()=>0)}
+ else if(m.k==='ci'){const p=c.out[u];if(p){if(p.remoteDescription)await p.addIceCandidate(d).catch(()=>0);else(p.pend=p.pend||[]).push(d)}}}
 const rmIc=d=>'<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>',rmIM=rmIc('<rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),rmIO=rmIc('<rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>'),rmIU=rmIc('<path d="M12 4v12M6.5 11.5 12 17l5.5-5.5M5 21h14"/>');
 const LGBAR='<button class="lg-b" data-rc="m" data-lg="mic" type="button" aria-label="Micrófono"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="lg-b" data-lg="chat" type="button" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></button><button class="lg-b" data-rc="g" type="button" aria-label="Enviar regalo"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="5" rx="1"/><path d="M5 14v7h14v-7M12 9v12M12 9C9 9 7 8 7 6a2 2 0 0 1 4 0c0 1 1 3 1 3zm0 0c3 0 5-1 5-3a2 2 0 0 0-4 0c0 1-1 3-1 3z"/></svg></button><button class="lg-b" data-lg="info" type="button" aria-label="Sala, tareas y opciones"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></button><button class="lg-b" data-lg="exit" type="button" aria-label="Salir de la sala"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button>';
 /* Salón Yagui con imagen: posiciones de cada silla sobre la imagen 1672x941 [x,y,ancho,alto,centro '+' x,y] */
@@ -4801,7 +4801,7 @@ function rmPaint(){const c=RC,P=$('rmP');if(!c||!P)return;const first=!P.querySe
  const bx=P.closest('.rv-box');if(bx){let br=bx.querySelector('.lg-bar');if(!br){br=document.createElement('div');br.className='lg-bar';br.innerHTML=LGBAR;bx.appendChild(br)}if(first){br.dataset.t=Date.now();bx.classList.remove('lg-chat','lg-info')}}}
 function rmJoin(id){if(window.__canRooms&&!__canRooms())return;rmLeave();const c=RC={id,seats:{},lock:{},out:{},inn:{},au:[],un:[],mic:null,mine:null,mute:0,sel:null,q:{}};
  const P=document.createElement('div');P.id='rmP';P.className='rm-p';{const H=$('rvP');if(H)H.appendChild(P);else $('fxB').before(P)};
- c.sg=(to,o)=>push(R('rsig/'+id+'/'+to),Object.assign({f:me,t:Date.now()},o)).catch(()=>0);
+ c.sg=(to,o)=>push(R('rsig/'+id+'/'+to),Object.assign({f:me,t:Date.now()},o)).catch(e=>{if(RC===c)rvMsg('El chat de voz no pudo conectar ('+((e&&e.code)||'error')+'). Revisa las reglas de Firebase (rsig).')});
  const pr=R('rpres/'+id+'/'+me);try{onDisconnect(pr).remove()}catch(e){}
  /* máximo 100 personas conectadas a la vez por sala: se comprueba antes y después de entrar (por si entran varios a la vez) */
  const full=()=>{if(!RC||RC.id!==id)return;if(RV&&RV.room&&RV.room.id===id)rvLeave(1);else rmLeave();try{remove(pr)}catch(e){}const t='Esta sala ya tiene el máximo de 100 personas conectadas. Intenta de nuevo más tarde.';try{rvAlert('Sala llena',t)}catch(e){try{msg(t)}catch(e2){}}};
@@ -5007,7 +5007,7 @@ async function rvEnter(id,n){if(window.__canRooms&&!__canRooms())return window._
     const near=C.scrollHeight-C.scrollTop-C.clientHeight<100,day=t?rvDay(t):'';
     if(day&&day!==RV.lastD){const dv=document.createElement('div');dv.className='rv-day';dv.textContent=day;C.appendChild(dv);RV.lastD=day;RV.lastU=''}
     const d=document.createElement('div');
-    if(GM){const gq=+GM[3]||1,gr=bad(GM[4])?'Jugador':GM[4];if(t&&Date.now()-t<8000)rmFly(GM[1],gq);d.className='rv-gf';d.textContent='🎁 '+nm+' envió '+(gq>1?gq+' × ':'')+GM[1]+' '+GM[2]+' a '+gr;RV.lastU=''}
+    if(GM){const gq=+GM[3]||1,gr=bad(GM[4])?'Jugador':GM[4];if(t&&Date.now()-t<8000)rmFly(GM[1],gq);d.className='rv-gf gfc';const gz=GIFTS.find(z=>z[0]===GM[1]&&z[1]===GM[2]);d.innerHTML='<span class="gfc-i">'+esc(GM[1])+'</span><span class="gfc-t"><small><b>'+esc(nm)+'</b> <span>envió</span></small><strong>'+esc(GM[2])+(gq>1?' <em>×'+gq+'</em>':'')+'</strong><small><span>Para</span> <b>'+esc(gr)+'</b></small></span><span class="gfc-v">💎 '+(gz[2]*gq).toLocaleString('es')+'</span>';RV.lastU=''}
     else{const cont=!!x.u&&RV.lastU===x.u&&t-RV.lastT<120000;d.className='rv-1'+(mine?' me':'');
       d.innerHTML='<span class="rv-av">'+mdAv(x.u,nm)+'</span><div class="rv-t"><small>'+esc(nm)+fbSpan(nm,x.u)+mdTagC(x.u)+'</small><span class="rv-tx">'+esc(txt)+'</span><em class="rv-tm">'+(t?rvHM(t):'')+'</em>'+'</div>';RV.lastU=x.u||'';RV.lastT=t}
     C.appendChild(d),(C.children.length>150&&C.firstElementChild.remove());try{if(!GM&&x.u)getPub(x.u).then(p=>{if(!p)return;if(window.__royal&&__royal.is(p.n)){d.classList.add('rx-msg');const tt=d.querySelector('.rv-t');if(tt)tt.insertAdjacentHTML('afterbegin','<i class="rx-sd"></i>')}else return flagsFor(fk(p.n)).then(f=>{if(f&&f.a)d.classList.add('ad-msg')})}).catch(()=>0)}catch(e){}if(near||mine){C.scrollTop=C.scrollHeight;setTimeout(()=>{C.scrollTop=C.scrollHeight},120)}else{const dn=$('rvDn');if(dn)dn.hidden=false}},er=>rvMsg('No se pudo leer el chat ('+((er&&er.code)||'error')+').'))}catch(e){rvMsg('Error: '+String((e&&e.message)||e))}}
@@ -12731,4 +12731,16 @@ html body .fx-ov.on:not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_
 @media (prefers-reduced-motion:reduce){.btn,.logo,.ov>.box{animation:none!important}}
 </style>
 
+<style id="gfc-css">
+html body #rvOv#rvOv .rv-gf.gfc{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;align-self:center;box-sizing:border-box;width:min(94%,360px)!important;max-width:none!important;margin:8px auto!important;padding:10px 12px!important;text-align:left!important;color:#fff!important;background:linear-gradient(135deg,#4a1a7a,#2a0d4f 60%,#5a1f5e)!important;border:2px solid #ffd45e!important;border-radius:18px!important;box-shadow:0 4px 16px #0006!important;flex-shrink:0;contain:none!important}
+#rvOv#rvOv .gfc::before,#rvOv#rvOv .gfc::after{content:none!important}
+#rvOv#rvOv .gfc-i{width:54px;height:54px;display:grid;place-items:center;font-size:32px;border-radius:50%;background:radial-gradient(#fff3,#fff0 70%),#ffffff14}
+#rvOv#rvOv .gfc-t{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere}
+#rvOv#rvOv .gfc small{font:500 12px Rubik,system-ui,sans-serif;color:#d9c6f5}
+#rvOv#rvOv .gfc small b{color:#fff}
+#rvOv#rvOv .gfc strong{font:800 16px Rubik,system-ui,sans-serif;color:#ffd45e}
+#rvOv#rvOv .gfc em{font-style:normal;color:#fff}
+#rvOv#rvOv .gfc-v{font:800 12px Rubik,system-ui,sans-serif;white-space:nowrap;padding:5px 9px;border-radius:99px;background:#0005}
+</style>
+<style id="nav4-css">html body .gh-nav.gh-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}</style>
 </body></html>
