@@ -5771,13 +5771,14 @@ let thumbed=false;
 const TK='yx_nbth1',TC=(()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){return{}}})(),sig=B=>B.id+':'+String(B.img||'').length,setTh=(B,u)=>{const r=$('nbrow_'+B.id),m=r&&r.querySelector('img');if(m)m.src=u},cacheSave=()=>{try{localStorage.setItem(TK,JSON.stringify(TC))}catch(e){}},put=(B,u,f)=>{setTh(B,u);TC[sig(B)]={u,f}};
 /* las miniaturas guardadas se muestran al instante; el resto se prepara en segundo plano al abrir el juego */
 function applyThumbCache(){NBL.forEach(B=>{const c=TC[sig(B)];if(c&&c.u)setTh(B,c.u)})}
-function thumbs(){if(thumbed)return;thumbed=true;applyThumbCache();let ch=Promise.resolve();
- NBL.forEach(B=>{if(TC[sig(B)])return;ch=ch.then(()=>new Promise(res=>{const im=new Image();im.decoding='async';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,0,0,160,160);if(!TC[sig(B)])put(B,c.toDataURL('image/jpeg',.8),0)}catch(e){}setTimeout(res,0)};im.onerror=()=>res();im.src=B.img}))});
- NBL.forEach(B=>{const c0=TC[sig(B)];if(c0&&c0.f)return;ch=ch.then(()=>new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,0,0,160,160);put(B,c.toDataURL('image/jpeg',.82),1)}catch(e){}setTimeout(res,10)};im.onerror=()=>res();nbSvg(B).then(u=>{im.src=u},()=>res())}))});
- ch.then(cacheSave,cacheSave)}
+function thumbs(){if(thumbed)return;thumbed=true;applyThumbCache();let ch=Promise.resolve(),tm=0;
+ /* solo se preparan las miniaturas que se ven; las demás al deslizar */
+ const one=B=>new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=160;c.getContext('2d').drawImage(im,0,0,160,160);put(B,c.toDataURL('image/jpeg',.82),1)}catch(e){}setTimeout(res,30)};im.onerror=()=>res();nbSvg(B).then(u=>{im.src=u},()=>res())});
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const B=NBL.find(x=>'nbrow_'+x.id===e.target.id);if(!B)return;const c=TC[sig(B)];if(c&&c.f)return;if(!c)setTh(B,B.img);ch=ch.then(()=>one(B)).then(()=>{clearTimeout(tm);tm=setTimeout(cacheSave,600)})}),{rootMargin:'120px'});
+ NBL.forEach(B=>{const r=$('nbrow_'+B.id);if(r)io.observe(r)})}
 shopUI=function(){try{$('sbal').innerHTML=C(coins);$('sgem').innerHTML=G(gems)}catch(e){}
  NBL.forEach(B=>{const r=$('nbrow_'+B.id);if(!r)return;const o=!!own[B.id],k=cur==B.id,b=r.querySelector('.btn'),w=r.querySelector('.sw'),m=r.querySelector('small');b.hidden=o;w.hidden=!o;if(!o){b.innerHTML=G(B.p);b.disabled=gems<B.p;m.textContent='Sin comprar'}else{w.setAttribute('aria-checked',k);m.textContent=k?'Activo':'Desactivado'}})};
-rows();applyThumbCache();setTimeout(()=>{try{thumbs()}catch(e){}},900);
+rows();applyThumbCache();
 const h=$('hShop').onclick;$('hShop').onclick=function(){const r=h&&h.apply(this,arguments);thumbs();try{shopUI()}catch(e){}return r};
 applySkin();
 window.__nbDebug={get,nbStr,setCur:id=>{cur=id;applySkin()},own,NBL};
@@ -12664,7 +12665,7 @@ const iv=setInterval(()=>{try{
     if(!anyScr&&!playing){try{(typeof SES!=='undefined'&&SES)?home():authShow()}catch(e){}}
   }}catch(e){}},1000);
 })();</script>
-<style id="yx-quieto">html body #home.gh #hscr#hscr#hscr,html body #home.gh #hPlay#hPlay#hPlay#hPlay:not(#_):not(#__):not(#___),html body #auth #aulogo#aulogo{animation:none!important}</style>
+<style id="yx-quieto">#shop .shi{content-visibility:auto;contain-intrinsic-size:auto 96px}html body #home.gh #hscr#hscr#hscr,html body #home.gh #hPlay#hPlay#hPlay#hPlay:not(#_):not(#__):not(#___),html body #auth #aulogo#aulogo{animation:none!important}</style>
 <script id="yx-onscr">(()=>{const B=document.body,K=['#auth', '#home', '#load', '.scr'],seen=new WeakSet();
 const up=()=>{for(const k of K)B.classList.toggle('on-'+k.slice(1),!!document.querySelector(k+':not(.hide)'))};
 const mo=new MutationObserver(up),hook=()=>{document.querySelectorAll(K.join()).forEach(e=>{if(!seen.has(e)){seen.add(e);mo.observe(e,{attributes:true,attributeFilter:['class']})}});up()};
