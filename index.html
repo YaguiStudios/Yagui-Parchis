@@ -8984,7 +8984,7 @@ function paintPanel(){const p=$('vcP');if(!p||!V)return;
  p.innerHTML='<h3>Voces de la partida</h3>'+V.others.map(u=>'<div class="vc-r"><span>'+esc(V.names[u]||'Jugador')+'</span><button type="button" data-u="'+esc(u)+'"'+(V.muted[u]?' class="mt"':'')+'>'+(V.muted[u]?'Silenciado':'Escuchando')+'</button></div>').join('')+'<div class="vc-n">Silenciar a alguien solo afecta lo que tú escuchas.</div>'}
 function togglePanel(){let p=$('vcP');if(p){p.remove();return}if(!V)return msg(NOHUM);p=document.createElement('div');p.id='vcP';document.body.appendChild(p);
  p.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)muteUser(b.dataset.u)});paintPanel()}
-$('vcMic').onclick=toggleMic;$('vcVoz').onclick=togglePanel;
+$('vcMic').onclick=toggleMic;$('vcVoz').onclick=togglePanel;window.__vz={mute:muteUser,get V(){return V}};
 setInterval(()=>{try{const m=inMatch();if(m&&(!V||V.mid!==m))start(m);else if(!m&&V)stop();else paint()}catch(e){}},800);
 paint();
 })();
@@ -12903,4 +12903,88 @@ html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z1
 html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc .fc,html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc .dz{border-radius:3px!important;backface-visibility:hidden}
 html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc:not([data-dk]) .fc:not(.bn):not(.win){background:linear-gradient(145deg,#fffdf6,#f1e4c4 60%,#d3bd8d)!important;border:1px solid #a8905e!important;box-shadow:inset 0 0 4px #8a6a3555!important}
 </style>
+<style id="mesa-ajuste">html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29){justify-content:flex-start!important;gap:6px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row{height:var(--ch,120px)!important;min-height:var(--ch,120px)!important;padding:0 8px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card{height:var(--ch,120px)!important;grid-template-rows:44px 52px!important;row-gap:12px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .av{width:44px!important;height:44px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .pd{height:52px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.frame{width:var(--tb,320px)!important}
+</style>
+<script id="mesa-ajuste-js">(()=>{
+/* el tablero toma solo el alto que sobra, así nada queda cortado */
+const a=document.getElementById('app');if(!a)return;
+function fit(){
+ const bar=a.querySelector(':scope>.bar');if(!bar||!a.clientHeight)return;
+ const H=Math.min(a.clientHeight,window.visualViewport?visualViewport.height:innerHeight),ch=H<700?116:120;
+ a.style.setProperty('--ch',ch+'px');
+ const v=document.getElementById('vcW');let m=0;
+ if(v&&getComputedStyle(v).display!=='none'){const r=v.getBoundingClientRect(),b=bar.getBoundingClientRect();if(r.height&&r.top<H/2)m=Math.max(0,Math.ceil(r.bottom-b.bottom))}
+ bar.style.setProperty('margin-bottom',m+'px','important');
+ const cs=getComputedStyle(a),libre=H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-bar.offsetHeight-m-2*ch-24;
+ a.style.setProperty('--tb',Math.max(220,Math.min(a.clientWidth-12,libre,520))+'px');
+}
+addEventListener('resize',fit);setInterval(fit,400);fit();
+})();</script>
+<style id="voz-tarjeta">
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29){justify-content:flex-start!important;gap:6px!important;padding:max(6px,env(safe-area-inset-top)) 0 max(6px,env(safe-area-inset-bottom))!important;box-sizing:border-box}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>#vcW{display:none!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row{height:116px!important;min-height:116px!important;padding:0 8px!important;box-sizing:border-box!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card{height:116px!important;grid-template-columns:42px minmax(0,1fr) 30px;grid-template-rows:44px 54px;gap:6px 6px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .av{width:42px!important;height:42px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .nm.nm{grid-area:1/2/2/4!important;overflow:hidden}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .card .nm b{font-size:13px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .card .nm small{font-size:11px!important;white-space:nowrap}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .pd.pd{grid-area:2/1/3/3!important;height:54px!important;gap:16px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .vz{grid-area:2/3;align-self:center;position:relative;width:30px;height:30px;padding:5px;margin:0;box-sizing:border-box;border-radius:50%;border:2px solid #e8bd55!important;color:#fff;background:radial-gradient(circle at 50% 25%,#a56bf0,#4a1c92 60%,#210744)!important;box-shadow:0 3px 0 #0b0413,inset 0 2px 3px #ffffff60!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .vz svg{width:100%;height:100%;display:block}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .vz.off{background:radial-gradient(circle at 50% 25%,#8a8296,#3c354a 60%,#1c1826)!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .vz.off::after{content:"";position:absolute;left:12px;top:3px;width:2.5px;height:20px;background:#ff5a6e;transform:rotate(45deg);border-radius:2px}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.frame{width:var(--tab,320px)!important}
+</style>
+<script id="voz-tarjeta-js">
+(()=>{const $=id=>document.getElementById(id),app=$('app');if(!app)return;
+const MIC='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>',
+SPK='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const bots={};
+const uidOf=p=>{try{const h=OL.hum.find(x=>x.col===p);return h&&h.uid}catch(e){return null}};
+function sync(){const V=window.__vz&&__vz.V;
+ for(let p=0;p<4;p++){const c=$('cd'+p);if(!c)continue;let b=c.querySelector('.vz');
+  if(!b){b=document.createElement('button');b.type='button';b.className='vz';c.appendChild(b);
+   b.innerHTML=p===ME?MIC:SPK;
+   b.onclick=ev=>{ev.stopPropagation();
+    if(p===ME){$('vcMic')&&$('vcMic').click()}
+    else{const u=uidOf(p);if(u&&window.__vz&&__vz.V)__vz.mute(u);else{bots[p]=!bots[p]}}
+    sync()}}
+  const off=p===ME?!(V&&V.mic&&V.on):!!(V&&uidOf(p)?V.muted[uidOf(p)]:bots[p]);
+  b.classList.toggle('off',off);
+  b.setAttribute('aria-label',p===ME?(off?'Encender micrófono':'Apagar micrófono'):(off?'Volver a escuchar':'Silenciar jugador'))}}
+/* el tablero toma solo el alto que sobra, así ninguna tarjeta se corta */
+function fit(){const bar=app.querySelector(':scope>.bar');if(!bar||!bar.offsetHeight)return;
+ const h=(window.visualViewport?visualViewport.height:innerHeight)-Math.max(0,app.getBoundingClientRect().top);
+ const s=Math.floor(Math.max(220,Math.min(innerWidth-12,520,h-bar.offsetHeight-(($('top')||{}).offsetHeight||148)-(($('bot')||{}).offsetHeight||148)-36)));
+ app.style.setProperty('--tab',s+'px')}
+const all=()=>{sync();fit()};
+['top','bot'].forEach(i=>$(i)&&new MutationObserver(sync).observe($(i),{childList:true}));
+addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);
+setInterval(all,500);all()})();
+</script>
+<style id="voz-aire">html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card{grid-template-rows:38px 46px!important;row-gap:22px!important}html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .av{width:38px!important;height:38px!important}html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .pd.pd{height:46px!important}</style>
+<style id="dados-frente">html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc .tilt{transform:none!important;animation:none!important}html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc .dn{display:none!important}html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc .fc::before,html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc .fc::after{display:none!important}html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29) .sc:not([data-dk]) .fc:not(.bn){background:linear-gradient(145deg,#fffdf6,#f1e4c4 60%,#d3bd8d)!important;opacity:1!important}</style>
+<style id="tarjeta-aire">
+/* cuatro jugadores: más alto y más separación */
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row{height:140px!important;min-height:140px!important;gap:10px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card{height:140px!important;padding:10px 8px!important;grid-template-rows:42px 52px!important;row-gap:24px!important;column-gap:8px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row .card .pd.pd{height:52px!important;gap:20px!important}
+/* dos jugadores: tarjeta a todo lo ancho, en una sola línea */
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off){height:100px!important;min-height:100px!important;padding:0 10px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card.off{display:none!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card{height:100px!important;grid-template-columns:52px minmax(0,1fr) 120px 36px;grid-template-rows:64px!important;column-gap:12px!important;padding:12px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card .av{width:52px!important;height:52px!important;grid-area:1/1}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card .nm.nm{grid-area:1/2!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card .pd.pd{grid-area:1/3!important;height:64px!important;gap:22px!important}
+html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card .vz{grid-area:1/4;width:36px;height:36px}
+</style>
+<style id="tarjeta-ancha">html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:100px!important;padding-top:0!important;padding-bottom:0!important}html body #app#app:not(#z0#z1#z2#z3#z4#z5#z6#z7#z8#z9#z10#z11#z12#z13#z14#z15#z16#z17#z18#z19#z20#z21#z22#z23#z24#z25#z26#z27#z28#z29)>.row:has(>.card.off) .card:not(.off){grid-column:1!important;grid-row:1!important;width:100%!important}</style>
+<style id="tarjeta-alto">html body #app#app:not(#y0#y1#y2#y3#y4#y5#y6#y7#y8#y9#y10#y11#y12#y13#y14#y15#y16#y17#y18#y19#y20#y21#y22#y23#y24#y25#y26#y27#y28#y29#y30#y31#y32#y33#y34#y35#y36#y37#y38#y39#y40#y41#y42#y43#y44#y45#y46#y47#y48#y49#y50#y51#y52#y53#y54#y55#y56#y57#y58#y59#y60#y61#y62#y63#y64#y65#y66#y67#y68#y69#y70#y71#y72#y73#y74#y75#y76#y77#y78#y79#y80#y81#y82#y83#y84#y85#y86#y87#y88#y89)>.row:has(>.card.off) .card.card{height:100px!important;min-height:100px!important;max-height:100px!important;padding:12px!important;row-gap:0!important;grid-template-rows:64px!important;align-self:center}</style>
+<style id="bandeja-vacia">html body #app#app:not(#y0#y1#y2#y3#y4#y5#y6#y7#y8#y9#y10#y11#y12#y13#y14#y15#y16#y17#y18#y19#y20#y21#y22#y23#y24#y25#y26#y27#y28#y29#y30#y31#y32#y33#y34#y35#y36#y37#y38#y39#y40#y41#y42#y43#y44#y45#y46#y47#y48#y49#y50#y51#y52#y53#y54#y55#y56#y57#y58#y59#y60#y61#y62#y63#y64#y65#y66#y67#y68#y69#y70#y71#y72#y73#y74#y75#y76#y77#y78#y79#y80#y81#y82#y83#y84#y85#y86#y87#y88#y89) .card .pd:empty{visibility:hidden!important}</style>
 </body></html>
