@@ -1287,7 +1287,7 @@ function botThink(kind){const roll=kind=='roll',slow=Math.random()<.22;
 function next(ex){if(phase=='over')return;dice=[];brkSet=null;rollFresh=false;if(!ex){dbls=0;last=null;do turn=(turn+1)%4;while(!act.includes(turn))}phase='roll';showDice();place();upd();if(turn!=ME){setTimeout(gd(doRoll),botThink('roll'));say(ex?nm(turn)+' tira otra vez por el '+'doble'+'.':'Turno del '+nm(turn)+'...')}else{sfx.turn();say(ex?'¡Doble! Toca los dados para tirar otra vez.':'Tu turno. Toca los dados para tirarlos.')}}
 function finish(p){EP++;phase='over';try{window.yxNtLog&&window.yxNtLog(p==ME?'🏆 ¡Ganaste la partida!':'🎲 Partida terminada: ganó '+nm(p)+'.',p==ME?'l':'g')}catch(e){}closePops();closeOffer();upd();place();const gg=awardGame(p==ME,true);if(window.__mis){__mis('play');if(p==ME)__mis('win')}if(p==ME){wins++;coins+=BET;try{LS.set('parchis_wins',wins)}catch(e){}}const gift=rescue(1600);save();updBal();
  $('wt').textContent=p==ME?'Felicidades lograste tu victoria #'+wins:'GANÓ '+nm(p).toUpperCase();$('ws').innerHTML=(p==ME?'':'<span class="gain lose">−'+C(BET)+'</span>'+(gg?'<small>Premio de la partida: +'+G(gg)+'</small><br>':''))+(gift?'<small>Te regalamos 1000 monedas.</small><br>':'')+'<small>Balance: '+fmt(coins)+'</small>';$('win').classList.remove('hide');p==ME?(sfx.win(),setTimeout(sfx.coin,1100)):sfx.lose();if(p==ME)payWin(BET*(NP-1),gg,gift)}
-function menu(){phase='menu';$('home').classList.add('hide');updBal();if(coins<BET)BET=BETS.slice().reverse().find(b=>b<=coins)||200;$('menu').classList.remove('hide');$('win').classList.add('hide');$('rules').classList.add('hide');$('rec').textContent='Victorias: '+wins;{const bi=BETS.indexOf(BET);$('bets').innerHTML=stp(C(BET),bi>0,bi<BETS.length-1&&BETS[bi+1]<=coins)}$('play').disabled=coins<BET;
+function menu(){phase='menu';$('home').classList.add('hide');updBal();if(coins<BET)BET=BETS.slice().reverse().find(b=>b<=coins)||200;$('menu').classList.remove('hide');$('win').classList.add('hide');$('rules').classList.add('hide');$('rec').textContent='Victorias: '+wins;{const bi=BETS.indexOf(BET);$('bets').innerHTML=stp(String(C(BET)).replace(fmt(BET),BET.toLocaleString('en-US')),bi>0,bi<BETS.length-1&&BETS[bi+1]<=coins)}$('play').disabled=coins<BET;
  $('nums').innerHTML=stp(NP,NP>2,NP<4);mdRender()}
 function mdRender(){const a=$('mdCl'),b=$('mdEs'),i=$('mdInfo'),r=$('bRules2');if(!a)return;a.classList.toggle('on',!SPAN);b.classList.toggle('on',SPAN);
  i.textContent=SPAN?'Dos dados · seguros compartidos · en línea con jugadores reales':'Dos dados · en línea con jugadores reales';if(r){r.style.display=SPAN?'':'none';r.textContent='Reglas del modo Español'}}
@@ -11548,7 +11548,6 @@ const S=[
  {id:'tienda',t:'Tienda',is:()=>vis('shop'),open:()=>click('hShop'),close:()=>click('bShopX')},
  {id:'ruleta',t:'Ruleta',is:()=>vis('rul'),open:()=>click('hRul'),close:()=>click('rX')},
  {id:'reglas',t:'Reglas',is:()=>vis('rules'),close:()=>click(btn('rules',/^(Cerrar|Volver)$/))},
- {id:'jugar',t:'Jugar',is:()=>vis('menu'),open:()=>click('hPlay'),close:()=>click(btn('menu',/^Volver$/))}
 ];
 const base=document.title;
 const keyOf=s=>s.key?s.key():s.id;
