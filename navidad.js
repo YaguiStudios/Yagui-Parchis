@@ -9,11 +9,14 @@ const day=()=>new Date(now()-5*36e5).toISOString().slice(0,10);
 const ico=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">${p}</svg>`;
 const GIFT=ico('<path d="M3 8h18v4H3zM5 13h14v8H5z"/><path d="M12 8C8 8 6 3 9 3s3 5 3 5 0-5 3-5 1 5-3 5" fill="none" stroke="currentColor" stroke-width="2"/>');
 const TREE=ico('<path d="M12 2l6 8h-3l5 7h-7v5h-2v-5H4l5-7H6z"/>');
-const css=`#nvBtn{position:fixed;right:10px;bottom:90px;z-index:9000;width:52px;height:52px;border-radius:50%;border:2px solid #f4c85a;background:#a8142c;color:#fff}
-#nv{position:fixed;inset:0;z-index:9001;background:#04160ee6;overflow:auto;padding:16px;color:#fff;font-family:system-ui}
-#nv .card{max-width:420px;margin:auto;background:linear-gradient(#8f1026,#0d4a2c);border:2px solid #f4c85a;border-radius:20px;padding:16px;text-align:center}
-#nv button{background:#f4c85a;color:#3a0710;border:0;border-radius:10px;padding:9px 14px;font-weight:700;margin:3px}#nv button:disabled{opacity:.45}
-#nv .row{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;border-top:1px solid #ffffff33;padding:8px 0;width:auto}
+const css=`#nvBtn{position:fixed;right:10px;bottom:90px;z-index:9000;width:52px;height:52px;border-radius:50%;border:3px solid var(--gold);background:var(--gl),linear-gradient(#5909d0,#4407a3);box-shadow:0 3px 0 var(--ink);color:#fff}
+#nv{position:fixed;inset:0;z-index:9001;display:flex;padding:14px;overflow:auto}
+#nv .box{display:block;box-sizing:border-box;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;margin:auto;padding:16px;text-align:center;color:#fff}
+#nv h1{font-size:25px;margin:8px 0 14px}#nv h2{margin:14px 0 8px}
+#nv .row{display:flex;flex-direction:row;justify-content:space-between;align-items:center;text-align:left;gap:10px;box-sizing:border-box;width:100%;margin:8px 0;padding:10px 12px;background:#16053466;border:3px solid var(--ink);border-radius:20px}
+#nv .row>span{flex:1;min-width:0}
+#nv .row .btn{flex:none;width:auto;min-width:104px;margin:0}
+#nv .btn:disabled{opacity:.45}
 .nvL{height:10px;background:radial-gradient(circle,#ffe38a 3px,#0000 4px) 0 0/28px 10px;animation:nvB 1s steps(2) infinite}
 .nvS{position:fixed;inset:0;pointer-events:none;z-index:8999;background:radial-gradient(#fff 2px,#0000 3px) 0 0/90px 90px,radial-gradient(#fff 1px,#0000 2px) 40px 30px/60px 60px;opacity:.5;animation:nvN 9s linear infinite}
 @keyframes nvN{to{background-position:0 360px,40px 390px}}@keyframes nvB{50%{filter:hue-rotate(90deg)}}
@@ -28,22 +31,22 @@ async function claim(key,r){
   pay(r);showToast('Recibiste '+txt(r))}
  catch(e){showToast('No se pudo reclamar. Revisa tu conexión.')}
 }
-function modal(html){box?.remove();box=document.createElement('div');box.id='nv';box.innerHTML=`<div class="card"><div class="nvL"></div>${html}<p><button data-a="x">Cerrar</button></p></div>`;document.body.append(box)}
+function modal(html){box?.remove();box=document.createElement('div');box.id='nv';box.className='ov';box.innerHTML=`<div class="box"><div class="nvL"></div>${html}<p><button class="btn sm" data-a="x">Cerrar</button></p></div>`;document.body.append(box)}
 function panel(){
  const c=D.c||{},p=D.p||{};
- modal(`<h2>${TREE} Navidad Real de Yagui</h2>
- <div class="row"><span>${GIFT} Regalo: 2500 monedas y 5 gemas</span><button data-a="gift" ${c.gift||!on()?'disabled':''}>${c.gift?'Reclamado':'Reclamar'}</button></div>
- <div class="row"><span>Ruleta: 1 giro gratis al día</span><button data-a="spin" ${c['d'+day()]||!on()?'disabled':''}>${c['d'+day()]||'Girar'}</button></div>
- <h3>Misiones</h3>`+MIS.map(([n,k,t,r],i)=>{const v=Math.min(p[k]||0,t);return `<div class="row"><span>${n} (${v}/${t})<br><small>${txt(r)}</small></span><button data-a="m${i}" ${v<t||c['m'+i]?'disabled':''}>${c['m'+i]?'Listo':'Reclamar'}</button></div>`}).join('')+
- `<p><button data-a="rank">Clasificación</button></p><small>Puestos: 1.º título Rey de la Navidad, 2.º marco dorado, 3.º 5000 monedas, 4.º a 10.º insignia. Se reclaman del 7 al 13 de enero.</small>`);
+ modal(`<h1>Navidad Real de Yagui</h1>
+ <div class="row"><span>${GIFT} Regalo: 2500 monedas y 5 gemas</span><button class="btn sm" data-a="gift" ${c.gift||!on()?'disabled':''}>${c.gift?'Reclamado':'Reclamar'}</button></div>
+ <div class="row"><span>Ruleta: 1 giro gratis al día</span><button class="btn sm" data-a="spin" ${c['d'+day()]||!on()?'disabled':''}>${c['d'+day()]||'Girar'}</button></div>
+ <h2>Misiones</h2>`+MIS.map(([n,k,t,r],i)=>{const v=Math.min(p[k]||0,t);return `<div class="row"><span>${n} (${v}/${t})<br><small>${txt(r)}</small></span><button class="btn sm" data-a="m${i}" ${v<t||c['m'+i]?'disabled':''}>${c['m'+i]?'Listo':'Reclamar'}</button></div>`}).join('')+
+ `<p><button class="btn sm" data-a="rank">Clasificación</button></p><small>Puestos: 1.º título Rey de la Navidad, 2.º marco dorado, 3.º 5000 monedas, 4.º a 10.º insignia. Se reclaman del 7 al 13 de enero.</small>`);
 }
 const prize=i=>i==0?{x:'Rey de la Navidad'}:i==1?{x:'Marco dorado navideño'}:i==2?{c:5000}:i<10?{x:'Insignia navideña'}:null;
 const esc=s=>String(s).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
 let lista=[];
 function ranking(){
  const i=lista.findIndex(x=>x[0]==uid);
- modal(`<h2>Clasificación navideña</h2>`+(lista.slice(0,10).map(([u,x],n)=>`<div class="row"><span>${n+1}. ${esc(x.n)}</span><b>${x.w} victorias</b></div>`).join('')||'<p>Gana una partida para aparecer.</p>')+
- `<p>Tu puesto: ${i<0?'sin clasificar':i+1}</p>`+(now()>=CFG.fin&&i>=0&&prize(i)?`<button data-a="prize">Reclamar premio</button>`:'')+`<button data-a="back">Volver</button>`);
+ modal(`<h1>Clasificación navideña</h1>`+(lista.slice(0,10).map(([u,x],n)=>`<div class="row"><span>${n+1}. ${esc(x.n)}</span><b>${x.w} victorias</b></div>`).join('')||'<p>Gana una partida para aparecer.</p>')+
+ `<p>Tu puesto: ${i<0?'sin clasificar':i+1}</p>`+(now()>=CFG.fin&&i>=0&&prize(i)?`<button class="btn sm" data-a="prize">Reclamar premio</button>`:'')+`<button class="btn sm" data-a="back">Volver</button>`);
 }
 document.addEventListener('click',async e=>{
  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
@@ -80,7 +83,7 @@ const wait=setInterval(()=>{
   document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
   document.body.insertAdjacentHTML('beforeend',`<button id="nvBtn" data-a="open" aria-label="Evento de Navidad">${TREE}</button>`);
   if(on()){document.body.classList.add('nvT');document.body.insertAdjacentHTML('beforeend','<div class="nvS"></div>');hook();
-   if(!D.c?.gift)modal(`<h2>¡Feliz Navidad!</h2><p>Gracias por formar parte de Yagui Parchís. Tenemos un regalo especial para ti.</p><p style="color:#f4c85a">${GIFT}</p><button data-a="gift">Reclamar regalo</button>`)}
+   if(!D.c?.gift)modal(`<h1>¡Feliz Navidad!</h1><p>Gracias por formar parte de Yagui Parchís. Tenemos un regalo especial para ti.</p><p style="color:#cfaeff">${GIFT}</p><button class="btn sm" data-a="gift">Reclamar regalo</button>`)}
  },()=>showToast('Evento: faltan las reglas de Firebase'));
  onValue(R('navidad_rank'),s=>{lista=Object.entries(s.val()||{}).sort((a,b)=>b[1].w-a[1].w)},()=>{});
 },1000);
