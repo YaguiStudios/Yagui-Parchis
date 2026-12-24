@@ -9,8 +9,7 @@ const day=()=>new Date(now()-5*36e5).toISOString().slice(0,10);
 const ico=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">${p}</svg>`;
 const GIFT=ico('<path d="M3 8h18v4H3zM5 13h14v8H5z"/><path d="M12 8C8 8 6 3 9 3s3 5 3 5 0-5 3-5 1 5-3 5" fill="none" stroke="currentColor" stroke-width="2"/>');
 const TREE=ico('<path d="M12 2l6 8h-3l5 7h-7v5h-2v-5H4l5-7H6z"/>');
-const css=`#nvBtn{position:absolute!important;right:10px;top:225px;z-index:5;width:52px!important;height:52px;padding:0;border-radius:50%;border:3px solid var(--gold);background:var(--gl),linear-gradient(#5909d0,#4407a3);box-shadow:0 3px 0 var(--ink);color:#fff;animation:nvP 1.6s ease-in-out infinite}
-html body #home.gh>#nvBtn#nvBtn{display:block!important;z-index:50}
+const css=`#nvBtn{position:fixed!important;right:10px;top:225px;z-index:9;width:52px!important;height:52px;padding:0;border-radius:50%;border:3px solid var(--gold);background:var(--gl),linear-gradient(#5909d0,#4407a3);box-shadow:0 3px 0 var(--ink);color:#fff;animation:nvP 1.6s ease-in-out infinite}
 @keyframes nvP{50%{transform:scale(1.12)}}
 #nv .tabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}#nv .tabs .btn{margin:0;padding:6px 9px;font-size:13px}#nv .tabs .on{outline:3px solid #cfaeff}
 #nv .art{width:100%;border-radius:18px;border:3px solid var(--ink);display:block;margin-bottom:8px}
@@ -115,7 +114,8 @@ const wait=setInterval(()=>{
   const all=[...RULETA,...MIS.map(m=>m[3]),...[0,1,3].map(prize)];Object.values(D.c||{}).forEach(v=>{const r=all.find(x=>x.x==v);if(r)window.__yxGive?.(r)});
   if(now()<CFG.ini||now()>=CFG.cierre)return;
   document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
-  (document.getElementById('home')||document.body).insertAdjacentHTML('beforeend',`<button type="button" id="nvBtn" data-a="open" aria-label="Evento de Navidad">${TREE}</button>`);
+  document.body.insertAdjacentHTML('beforeend',`<button type="button" id="nvBtn" data-a="open" aria-label="Evento de Navidad">${TREE}</button>`);
+  setInterval(()=>{const h=document.getElementById('home'),b=document.getElementById('nvBtn'),v=h&&!h.classList.contains('hide')&&h.getClientRects().length&&getComputedStyle(h).visibility!='hidden'&&getComputedStyle(h).opacity!='0';b.style.setProperty('display',v?'block':'none','important')},300);
   if(on()){document.body.classList.add('nvT');document.body.insertAdjacentHTML('beforeend','<div class="nvS"></div>');hook();
    if(!D.c?.gift)modal(`<h1>¡Feliz Navidad!</h1><p>Gracias por formar parte de Yagui Parchís. Tenemos un regalo especial para ti.</p><p style="color:#cfaeff">${GIFT}</p><button class="btn sm" data-a="gift">Reclamar regalo</button>`)}
  },()=>showToast('Evento: faltan las reglas de Firebase'));
