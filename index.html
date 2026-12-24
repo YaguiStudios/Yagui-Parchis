@@ -921,10 +921,36 @@ setTimeout(function(){document.body.classList.add('yx-ready')},25000)})();</scri
 </ul><button class="btn" id="bClose">Cerrar</button></div></div>
 <div class="ov hide" id="win"><div class="box"><h1 id="wt"></h1><p id="ws"></p><p><button class="btn" id="bAgain">Jugar de nuevo</button></p><p><button class="btn sm" id="bMenu2">Menú</button></p></div></div>
 
-<script>let VR=0;const SES=(()=>{try{const s=localStorage.getItem('parchis_session'),u=JSON.parse(localStorage.getItem('parchis_users')||'{}');return s&&u[s]?s:''}catch(e){return ''}})();
+<script>const cleanNm=n=>String(n==null?'':n).replace(/\s+/g,' ').trim();
+/* acctKey = clave interna (rutas de Firebase y almacenamiento). Nunca contiene . # $ [ ] / */
+const acctKey=n=>{const l=cleanNm(n).toLowerCase().replace(/ /g,'_');if(/^[a-z0-9_-]+$/.test(l))return l;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<l.length;i++){const c=l.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return'u--'+(4294967296*(2097151&b)+(a>>>0)).toString(36)};
+/* mailKey = parte local del correo de acceso. Los nombres con punto que ya existen entran con su correo de siempre */
+const mailKey=n=>{const l=cleanNm(n).toLowerCase().replace(/ /g,'_');return/^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(l)?l:acctKey(n)};
+/* segmento seguro para una ruta: solo cambia lo que Firebase rechazaría */
+const fbSeg=x=>/[.#$\[\]\/]/.test(x)?acctKey(x):x;
+/* los nombres que empiezan por «u--» imitan una clave interna: no se pueden registrar */
+const fakeKey=n=>/^u--/i.test(cleanNm(n));
+/* nombre comparable: ignora mayúsculas y acentos, pero NO puntos ni signos */
+const foldNm=n=>cleanNm(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'_');
+const parSig=(k,v,ses)=>{let h=2166136261;const t=k+'|'+v+'|'+ses+'|yg1';for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+/* pasa los datos locales de una clave a otra, volviendo a firmar monedas y gemas (la firma depende de la clave) */
+function moveAcct(old,nk){const L=localStorage,pre='u:'+old+':',to='u:'+nk+':',ks=[];
+ for(let i=0;i<L.length;i++){const k=L.key(i);if(k&&k.startsWith(pre))ks.push(k.slice(pre.length))}
+ const out={};ks.forEach(k=>out[k]=L.getItem(pre+k));
+ [['parchis_coins','5000'],['parchis_gems','0']].forEach(([k,def])=>{let v=out[k];if(v===undefined)return;const x=out[k+'_s'],b=out[k+'_b'];
+  if(x!==undefined&&x!==parSig(k,v,old))v=b!==undefined&&parSig(k,b,old)===x?b:def;
+  out[k]=out[k+'_b']=v;out[k+'_s']=parSig(k,v,nk)});
+ Object.keys(out).forEach(k=>L.setItem(to+k,out[k]));
+ ks.forEach(k=>L.removeItem(pre+k))}
+/* migración única de cuentas guardadas con punto en la clave; va antes de leer la sesión */
+(()=>{try{const L=localStorage,u=JSON.parse(L.getItem('parchis_users')||'{}');
+ Object.keys(u).filter(k=>k.includes('.')).forEach(k=>{try{const nk=acctKey(k);if(u[nk])return;
+  moveAcct(k,nk);u[nk]=u[k];delete u[k];L.setItem('parchis_users',JSON.stringify(u));
+  if(L.getItem('parchis_session')===k)L.setItem('parchis_session',nk)}catch(e){console.warn('[migración]',e)}})}catch(e){}})();
+let VR=0;const SES=(()=>{try{const s=localStorage.getItem('parchis_session'),u=JSON.parse(localStorage.getItem('parchis_users')||'{}');return s&&u[s]?s:''}catch(e){return ''}})();
 const lsk=k=>SES&&!/^parchis_(users|session|set)$/.test(k)?'u:'+SES+':'+k:k,LS={get:k=>localStorage.getItem(lsk(k)),set:(k,v)=>{localStorage.setItem(lsk(k),v);try{window.__syncSoon&&__syncSoon()}catch(e){}},del:k=>{localStorage.removeItem(lsk(k));try{window.__syncSoon&&__syncSoon()}catch(e){}}};
 (()=>{const W={parchis_coins:['5000'],parchis_gems:['0']},g=LS.get,st=LS.set;
-const sg=(k,v)=>{let h=2166136261;const t=k+'|'+v+'|'+SES+'|yg1';for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const sg=(k,v)=>parSig(k,v,SES);
 LS.set=(k,v)=>{st(k,v);if(W[k]){v=String(v);st(k+'_s',sg(k,v));st(k+'_b',v)}};
 LS.get=k=>{const v=g(k);if(!W[k]||v===null)return v;const x=g(k+'_s');
  if(x===null){st(k+'_s',sg(k,v));st(k+'_b',v);return v}
@@ -1536,7 +1562,6 @@ $('dvHomeBack').onclick=()=>{$('dvMsg').textContent='';dvShow('Menu')};
 /* ===== Cuentas (guardadas en este dispositivo) ===== */
 const US=()=>{try{return JSON.parse(localStorage.getItem('parchis_users')||'{}')}catch(e){return{}}};
 /* nombre de usuario libre: espacios, signos, acentos, etc. (3-16 caracteres, sin < > ni caracteres de control) */
-const cleanNm=n=>String(n==null?'':n).replace(/\s+/g,' ').trim();
 const okNm=n=>{n=cleanNm(n);return n.length>=3&&n.length<=16&&!/[<>\u0000-\u001f\u007f]/.test(n)};
 /* "Yagui" y parecidos (Y4gu1, Ya-gui, Yaguy, Yaqui, Llagui…) quedan reservados para la administración */
 const RES_MSG='Rechazado: los nombres y contraseñas que incluyen «Yagui» o algo parecido son propiedad administrativa del juego.';
@@ -1544,8 +1569,6 @@ const reserved=t=>{const m={'0':'o','1':'i','!':'i','|':'i','3':'e','4':'a','@':
  const x=String(t||'').normalize('NFKD').toLowerCase().replace(/[01!|3469@]/g,c=>m[c]).replace(/[^a-z]/g,'').replace(/([a-km-z])\1+/g,'$1');
  return/(y|ll)a(gu|g|qu)[iy]/.test(x)};
 const NM_MSG='El usuario debe tener de 3 a 16 caracteres. Puede llevar espacios y signos (no se permiten < ni >).';
-/* clave interna (correo de Firebase / almacenamiento): siempre segura aunque el nombre tenga espacios o signos */
-const acctKey=n=>{const l=cleanNm(n).toLowerCase().replace(/ /g,'_');if(/^[a-z0-9_.-]+$/.test(l))return l;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<l.length;i++){const c=l.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return'u--'+(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const hashPw=async(pw,salt)=>{const s=salt+':'+pw;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return's'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let a=0xdeadbeef,c=0x41c6ce57;for(let i=0;i<s.length;i++){const k=s.charCodeAt(i);a=Math.imul(a^k,2654435761);c=Math.imul(c^k,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(c^(c>>>13),3266489909);c=Math.imul(c^(c>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return'c'+(4294967296*(2097151&c)+(a>>>0)).toString(16)}};
 let auM='in';
 function auMode(m){auM=m;document.querySelectorAll('#auTabs .opt').forEach(b=>b.classList.toggle('on',b.dataset.m==m));$('auPw2').hidden=m!='up';$('auGo').textContent=m=='up'?'Crear cuenta':'Entrar';$('auErr').textContent='';$('auPw').autocomplete=m=='up'?'new-password':'current-password'}
@@ -1554,7 +1577,7 @@ const auFail=t=>{$('auErr').textContent=t};
 function auLogin(key){try{localStorage.setItem('parchis_session',key);sessionStorage.setItem('parchis_skip','1')}catch(e){}location.reload()}
 async function auSubmit(){const nm=cleanNm($('auUser').value),pw=$('auPw').value,key=acctKey(nm),us=US();
  if(!okNm(nm))return auFail(NM_MSG);
- if(auM=='up'){if(reserved(nm)||reserved(pw))return auFail(RES_MSG);if(us[key])return auFail('Ese usuario ya existe.');if(pw.length<6)return auFail('La contraseña debe tener al menos 6 caracteres.');if(pw!==$('auPw2').value)return auFail('Las contraseñas no coinciden.');
+ if(auM=='up'){if(reserved(nm)||reserved(pw))return auFail(RES_MSG);if(fakeKey(nm))return auFail('Ese nombre no está permitido.');if(us[key])return auFail('Ese usuario ya existe.');if(pw.length<6)return auFail('La contraseña debe tener al menos 6 caracteres.');if(pw!==$('auPw2').value)return auFail('Las contraseñas no coinciden.');
   const first=!Object.keys(us).length,salt=Math.random().toString(36).slice(2)+Date.now().toString(36);us[key]={n:nm,s:salt,h:await hashPw(pw,salt),c:Date.now()};
   try{localStorage.setItem('parchis_users',JSON.stringify(us));if(first)['coins','gems','wins','shop','shop2','shop3','shop4','shop5'].forEach(k=>{const v=localStorage.getItem('parchis_'+k);if(v!==null){localStorage.setItem('u:'+key+':parchis_'+k,v);localStorage.removeItem('parchis_'+k)}})}catch(e){return auFail('No se pudo guardar la cuenta en este dispositivo.')}
   try{localStorage.setItem('u:'+key+':parchis_tut','1')}catch(e){}
@@ -2222,6 +2245,7 @@ $('pfSave').onclick=async()=>{if(renaming)return;
  if(!okNm(nn))return msg('Debe tener de 3 a 16 caracteres. Puede llevar espacios y signos (no se permiten < ni >).');
  if(nn===r.n)return msg('Ese ya es tu nombre actual.');
  if(reserved(nn))return msg(RES_MSG);
+ if(fakeKey(nn))return msg('Ese nombre no está permitido.');
  if(window.__svcKey&&old===window.__svcKey&&key!==old)return msg('La cuenta administradora no puede cambiar de nombre.');
  if(!r.h&&window.OLN&&OLN.ok()&&nn!==r.n){
   if(!OLN.rename)return msg('Sin conexión con el servidor. Inténtalo de nuevo.');
@@ -2230,8 +2254,7 @@ $('pfSave').onclick=async()=>{if(renaming)return;
   renaming=0;if(key===old)window.__rs=false}
  if(key!==old&&us[key])return msg('Ese usuario ya existe.');
  try{
-  if(key!==old){const pre='u:'+old+':',mv=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pre))mv.push(k)}
-   mv.forEach(k=>localStorage.setItem('u:'+key+':'+k.slice(pre.length),localStorage.getItem(k)));mv.forEach(k=>localStorage.removeItem(k))}
+  if(key!==old)moveAcct(old,key);
   delete us[old];r.n=nn;r.nc=Date.now();r.ncl=(Array.isArray(r.ncl)?r.ncl:[]).filter(t=>t>Date.now()-7*DAY).concat(Date.now());us[key]=r;localStorage.setItem('parchis_users',JSON.stringify(us));
   if(key!==old){localStorage.setItem('parchis_session',key);sessionStorage.setItem('parchis_skip','1');location.reload();return}
  }catch(e){return msg('No se pudo guardar el cambio.')}
@@ -2700,7 +2723,7 @@ window.__bd=f=>{f=f||{};return(f.a?'<i class="bdg ba" title="Administrador">👑
 window.__chkBan=()=>{try{if(SES&&__flOf(SES).ban){try{localStorage.removeItem('parchis_session');sessionStorage.setItem('parchis_skip','1')}catch(e){}gAlert('Tu cuenta ha sido suspendida por la administración.',()=>location.reload())}}catch(e){}};
 addEventListener('load',()=>{if(!SES)return;__chkBan();if(!window.__flRemote)return;
  __flRemote.get(SES).then(v=>{if(!v)return;const us=JSON.parse(localStorage.getItem('parchis_users')||'{}');if(!us[SES])return;const o={v:v.v?1:0,a:v.a?1:0,vip:v.vip?1:0,ban:v.ban?1:0};
-  if(JSON.stringify(o)!==JSON.stringify(us[SES].f||{})){us[SES].f=o;localStorage.setItem('parchis_users',JSON.stringify(us));__chkBan()}}).catch(()=>0)});
+  if(JSON.stringify(o)!==JSON.stringify(us[SES].f||{})){us[SES].f=o;localStorage.setItem('parchis_users',JSON.stringify(us));__chkBan();window.__pubSoon&&__pubSoon()}}).catch(()=>0)});
 </script>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -2714,7 +2737,7 @@ init=async()=>{boot();await A.authStateReady();if(!A.currentUser)throw'login';ui
 mk=(list,np)=>{let act;if(np==2){const a=Math.random()*4|0;act=[a,(a+2)%4].sort()}else if(np==3){const x=Math.random()*4|0;act=[0,1,2,3].filter(c=>c!=x)}else act=[0,1,2,3];
  const cols=act.slice().sort(()=>Math.random()-.5);return{hum:list.map((p,i)=>({uid:p.uid,name:p.name,av:p.av||'',dk:p.dk||'',col:cols[i]})),bots:cols.slice(list.length),act,t0:act[Math.random()*act.length|0],seed:Math.random()*1e6|0,host:list[0].uid}};
 window.OLN={mid:()=>mid,X:()=>({R,set,push,remove,onValue,onChildAdded,onDisconnect}),ok:()=>!CFG.apiKey.startsWith('PEGA'),uid:()=>uid,async hsGet(){boot();return(await get(R('homeScreen'))).val()},async hsSet(v){await init();await set(R('homeScreen'),v)},
-async auth(m,key,nm,pw){boot();const c=await(m=='up'?createUserWithEmailAndPassword:signInWithEmailAndPassword)(A,key+'@yagui.game',pw);uid=c.user.uid;if(m=='up'){await set(R('users/'+uid+'/n'),nm);return null}return(await get(R('users/'+uid))).val()},
+async auth(m,key,nm,pw){boot();const c=await(m=='up'?createUserWithEmailAndPassword:signInWithEmailAndPassword)(A,mailKey(nm)+'@yagui.game',pw);uid=c.user.uid;if(m=='up'){await set(R('users/'+uid+'/n'),nm);return null}return(await get(R('users/'+uid))).val()},
 out:()=>A?signOut(A):0,
 async prof(){await init();return(await get(R('users/'+uid))).val()},sp(o){return db&&uid?set(R('users/'+uid),o):0},
 async del(){const u=A&&A.currentUser;if(!u)throw'login';try{await Promise.allSettled(['pub/','presence/','fr/','invites/','loc/','uclan/'].map(q=>remove(R(q+u.uid))))}catch(e){}await remove(R('users/'+u.uid));await deleteUser(u);uid=null},
@@ -2874,7 +2897,7 @@ const _au=auSubmit;
 auSubmit=async function(){if(!window.OLN||!OLN.ok())return _au();
  const nm=cleanNm($('auUser').value),pw=$('auPw').value;let key=acctKey(nm);
  if(!okNm(nm))return auFail(NM_MSG);
- if(auM=='up'){if((reserved(nm)&&key!==window.__svcKey)||reserved(pw))return auFail(RES_MSG);if(pw.length<6)return auFail('La contraseña debe tener al menos 6 caracteres.');if(pw!==$('auPw2').value)return auFail('Las contraseñas no coinciden.')}
+ if(auM=='up'){if((reserved(nm)&&key!==window.__svcKey)||reserved(pw))return auFail(RES_MSG);if(fakeKey(nm))return auFail('Ese nombre no está permitido.');if(pw.length<6)return auFail('La contraseña debe tener al menos 6 caracteres.');if(pw!==$('auPw2').value)return auFail('Las contraseñas no coinciden.')}
  try{const pr=await OLN.auth(auM,key,nm,pw),us=US();if(pr&&pr.n)key=acctKey(pr.n);us[key]=Object.assign({},us[key]||{},{n:(pr&&pr.n)||nm,s:'',h:'',c:(us[key]&&us[key].c)||Date.now()});localStorage.setItem('parchis_users',JSON.stringify(us));
   if(pr&&pr.ls){try{const L=JSON.parse(pr.ls);Object.keys(L).forEach(k=>{localStorage.setItem('u:'+key+':'+k,L[k]);localStorage.removeItem('u:'+key+':'+k+'_s')})}catch(e){}}if(pr&&pr.ts)localStorage.setItem('u:'+key+':parchis_sync',pr.ts);
   [['coins','c'],['gems','g'],['wins','w'],['played','p'],['bwins','bw'],['bplayed','bp']].forEach(([k,f])=>pr&&pr[f]!=null&&(localStorage.setItem('u:'+key+':parchis_'+k,pr[f]),localStorage.removeItem('u:'+key+':parchis_'+k+'_s')));
@@ -4735,13 +4758,14 @@ const FC={},FT={},fk=n=>acctKey(n);
 const fbFill=k=>document.querySelectorAll('[data-fb]').forEach(e=>{if(e.dataset.fb===k)e.innerHTML=window.__bd?__bd(FC[k]):''});
 /* verificado/admin salen de flags/<cuenta>; el VIP comprado, de pub/<uid>/vip */
 const fbLoad=async(k,n,u)=>{let f={},vip=0;try{f=(await flagsFor(k))||{}}catch(e){}
- try{const id=u||(await get(R('usernames/'+norm(n)))).val()||(await get(R('usernames/'+k))).val();if(id)vip=(+(await get(R('pub/'+id+'/vip'))).val()>0)}catch(e){}
+ try{let id=u;if(!id)for(const x of new Set([norm(n),k])){if(!x)continue;const c=(await get(R('usernames/'+x))).val();if(!c)continue;const pn=(await get(R('pub/'+c+'/n'))).val();if(pn&&foldNm(pn)===foldNm(n)){id=c;break}}
+  if(id)vip=(+(await get(R('pub/'+id+'/vip'))).val()>0)}catch(e){}
  FC[k]={a:f.a,v:f.v,vip:f.vip||vip?1:0};fbFill(k)};
 const fbSpan=(n,u)=>{const k=n?fk(n):'';if(!k)return'';if(k===SES){const f=Object.assign({},__flOf(SES));if(window.__isVip&&__isVip())f.vip=1;return'<span data-fb="'+esc(k)+'">'+__bd(f)+'</span>'}
  if(!FT[k]||Date.now()-FT[k]>60000){FT[k]=Date.now();FC[k]=FC[k]||{};fbLoad(k,n,u)}
  return'<span data-fb="'+esc(k)+'">'+__bd(FC[k])+'</span>'};
 window.__fbSpan=fbSpan;
-const flagsFor=async k=>{const f=(await get(R('flags/'+k))).val();if(f)return f;try{const a=(await get(R('alias/'+k))).val();if(a&&a.loc)return(await get(R('flags/'+(a.f||a.loc.split('+')[0])))).val()}catch(e){}return null};
+const flagsFor=async k=>{const f=(await get(R('flags/'+k))).val();if(f)return f;try{const a=(await get(R('alias/'+k))).val();if(a&&a.loc)return(await get(R('flags/'+(a.f||acctKey(a.loc.split('+')[0]))))).val()}catch(e){}return null};
 window.__flRemote={set:(k,f)=>set(R('flags/'+k),f),get:flagsFor};
 const ini=n=>esc((n||'?').trim()[0]||'?').toUpperCase();
 function avh(n,o){o=o||{};const a=o.av?safeAv(o.av):'',f=o.cf&&window.__okCf?__okCf(o.cf):'';return'<span class="fx-av'+(o.uid||o.bot?' tp':'')+'"'+(o.uid?' data-p="'+esc(o.uid)+'"':o.bot?' data-pb="'+esc(n)+'"':'')+'>'+(a?'<img class="ph" alt="" src="'+a+'">':ini(n))+(f?__flagHTML(f):'')+'</span>'}
@@ -5193,11 +5217,11 @@ const TO=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(Object.as
 if(window.OLN&&au){const LOC=(key,n)=>n>1?key+'+'+n:key,MAXV=3,INUSE=e=>String((e&&e.code)||'').includes('in-use'),CRED=/credential|wrong-pass|user-not/;
 /* Nombre reutilizable: si la cuenta que tenía ese nombre fue eliminada por la administración, su acceso de Firebase Authentication sigue existiendo
    (el cliente no puede borrarlo). Entonces la cuenta nueva usa un correo alterno (nombre+2, nombre+3…) y el nombre queda libre otra vez. */
-const goneCheck=async(local)=>{let t=null,r=false;try{t=(await TO(createUserWithEmailAndPassword(au,'tmp'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'@yagui.game',Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)),15000)).user;r=!!(await TO(get(R('gone/'+local)),6000)).val()}catch(e){r=false}
+const goneCheck=async(local)=>{let t=null,r=false;try{t=(await TO(createUserWithEmailAndPassword(au,'tmp'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+'@yagui.game',Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)),15000)).user;r=!!(await TO(get(R('gone/'+fbSeg(local))),6000)).val()}catch(e){r=false}
  try{if(t)await deleteUser(t)}catch(e){try{await signOut(au)}catch(e2){}}return r};
 OLN.auth=async(m,key,nm,pw)=>{if(m==='up'&&((reserved(nm)&&key!==SVC_KEY)||reserved(pw)))throw Object.assign(new Error('reserved'),{code:'reserved'});const E=document.getElementById('auErr');if(E)E.textContent='Conectando…';
  if(m==='up'){let c=null,last=null;
-  for(let n=1;n<=MAXV&&!c;n++){const loc=LOC(key,n),email=loc+'@yagui.game';
+  for(let n=1;n<=MAXV&&!c;n++){const loc=LOC(mailKey(nm),n),email=loc+'@yagui.game';
    try{c=await TO(createUserWithEmailAndPassword(au,email,pw),15000);c.__loc=loc}catch(e){
     last=e;if(!INUSE(e))throw e;
     let u=null;try{u=(await TO(signInWithEmailAndPassword(au,email,pw),15000)).user}catch(e2){}
@@ -5209,12 +5233,12 @@ OLN.auth=async(m,key,nm,pw)=>{if(m==='up'&&((reserved(nm)&&key!==SVC_KEY)||reser
     else if(!(await goneCheck(loc)))throw e}}
   if(!c)throw last;
   try{await TO(set(R('users/'+c.user.uid+'/n'),nm),4000)}catch(e){console.warn('[auth] perfil no guardado',e)}
-  if(c.__loc!==key){try{await TO(set(R('loc/'+c.user.uid),c.__loc),4000)}catch(e){console.warn('[auth] correo alterno no guardado',e)}}
+  if(c.__loc!==mailKey(nm)){try{await TO(set(R('loc/'+c.user.uid),c.__loc),4000)}catch(e){console.warn('[auth] correo alterno no guardado',e)}}
   if(key===SVC_KEY){try{const u0=c.user.uid;try{await TO(set(R('owner'),u0),6000)}catch(e5){console.warn('[service] owner',e5)}try{await TO(set(R('admins/'+u0),true),6000)}catch(e5){}try{await TO(set(R('flags/'+key),{v:1,a:1,vip:0,ban:0}),6000)}catch(e5){}}catch(e6){console.warn('[service]',e6)}}
   return null}
  let err=null,dead=false;
  for(let n=1;n<=MAXV;n++){let c;
-  try{c=await TO(signInWithEmailAndPassword(au,LOC(key,n)+'@yagui.game',pw),15000)}catch(e){if(!CRED.test(String((e&&e.code)||'')))throw e;err=err||e;continue}
+  try{c=await TO(signInWithEmailAndPassword(au,LOC(mailKey(nm),n)+'@yagui.game',pw),15000)}catch(e){if(!CRED.test(String((e&&e.code)||'')))throw e;err=err||e;continue}
   try{if((await TO(get(R('deleted/'+c.user.uid)),6000)).val()){try{await signOut(au)}catch(e7){}dead=true;continue}}catch(e8){}
   try{return(await TO(get(R('users/'+c.user.uid)),12000)).val()}catch(e){console.warn('[auth] perfil no leído',e);return null}}
  if(dead)throw Object.assign(new Error('deleted'),{code:'deleted'});
@@ -5242,13 +5266,13 @@ OLN.auth=async(m,key,nm,pw)=>{
 OLN.rename=async(newKey,nn)=>{await au.authStateReady();const u=au.currentUser;if(!u)throw fail('login');
  const loc=emailLoc(u),taken=fail('taken');
  const a=await aliasOf(newKey);if(a&&a.uid!==u.uid)throw taken;
- const other=(await TO(get(R('usernames/'+newKey.replace(/[^a-z0-9_]/g,''))),6000)).val();
+ const other=(await TO(get(R('usernames/'+(norm(nn)||newKey))),6000)).val();
  if(other&&other!==u.uid&&!(await TO(get(R('deleted/'+other)),6000)).val()){const on=(await TO(get(R('users/'+other+'/n')),6000)).val();if(on&&acctKey(on)===newKey)throw taken}
  /* ¿existe otra cuenta cuyo acceso original ya usa ese nombre? */
- if(newKey!==loc){let t=null;try{t=(await TO(createUserWithEmailAndPassword(au2(),newKey+'@yagui.game',Math.random().toString(36).slice(2)+'Aa1!'),15000)).user;await deleteUser(t)}catch(e){if(INUSE(e))throw taken;throw e}}
- const cur=(await TO(get(R('users/'+u.uid+'/n')),6000)).val(),ck=cur?acctKey(cur):loc.split('+')[0],prev=await aliasOf(ck);
+ const mk=mailKey(nn);if(mk!==loc){let t=null;try{t=(await TO(createUserWithEmailAndPassword(au2(),mk+'@yagui.game',Math.random().toString(36).slice(2)+'Aa1!'),15000)).user;await deleteUser(t)}catch(e){if(INUSE(e))throw taken;throw e}}
+ const cur=(await TO(get(R('users/'+u.uid+'/n')),6000)).val(),ck=cur?acctKey(cur):acctKey(loc.split('+')[0]),prev=await aliasOf(ck);
  /* de dónde heredar los distintivos: el último nombre que los tenga */
- const f=(await TO(get(R('flags/'+ck)),6000)).val()?ck:(prev&&prev.uid===u.uid&&prev.f)||loc.split('+')[0];
+ const f=(await TO(get(R('flags/'+ck)),6000)).val()?ck:(prev&&prev.uid===u.uid&&prev.f)||acctKey(loc.split('+')[0]);
  await TO(set(R('loc/'+u.uid),loc),6000);
  await TO(set(R('alias/'+newKey),{uid:u.uid,loc,f}),6000);
  await TO(set(R('users/'+u.uid+'/n'),nn),6000);
@@ -5259,6 +5283,14 @@ let A2=null;const au2=()=>A2||(A2=initializeAuth(initializeApp(au.app.options,'c
 if(window.OLN&&OLN.auth){const A0=OLN.auth;OLN.auth=async(...x)=>{try{return await A0(...x)}catch(e){const cd=String((e&&(e.code||e.message))||e).replace(/^auth\//,'');setTimeout(()=>{const E=document.getElementById('auErr');if(E)E.textContent=E.textContent.replace(/\s*\[.*\]$/,'')+' ['+cd+']'},60);throw e}}}
 /* ===== Presencia, regalos del administrador e invitaciones 2 vs 2 ===== */
 const keyOf=n=>acctKey(n);
+/* uid de un nombre. «usernames» quita puntos y signos (xo.cris.xo = xocrisxo): se confirma que sea la misma cuenta */
+window.__findUid=async name=>{const q=foldNm(name),k=norm(name);if(!q)return null;
+ const c=k?(await get(R('usernames/'+k))).val():null;let cn='';
+ if(c){try{cn=(await get(R('users/'+c+'/n'))).val()||''}catch(e){}if(cn&&foldNm(cn)===q&&acctKey(cn)===acctKey(name))return c}
+ let U=null;try{U=(await get(R('users'))).val()||{}}catch(e){}
+ if(U){let h=Object.keys(U).filter(id=>U[id]&&U[id].n&&foldNm(U[id].n)===q);const x=h.filter(id=>acctKey(U[id].n)===acctKey(name));if(x.length)h=x;
+  if(h.length===1)return h[0];if(h.length>1){if(h.includes(c))return c;throw new Error('Hay varias cuentas llamadas "'+name+'". No se cambió nada.')}}
+ return c&&(cn?foldNm(cn)===q:k===q)?c:null};
 window.__fbAdmin={
  async users(){let us=null,src='users';
   try{us=(await get(R('users'))).val()||{}}catch(e){
@@ -5269,11 +5301,11 @@ window.__fbAdmin={
   const M={};Object.keys(us).forEach(uid=>{const u=us[uid];if(!u||typeof u!=='object')return;const n=u.n||'';if(!n)return;const k=keyOf(n);M[k]={uid,n,c:u.c,g:u.g,w:u.w,p:u.p,f:fl2[k]||{}}});
   return{M,src}},
  async grant(uid,t,n){try{await push(R('grants/'+uid),{t,n,ts:Date.now()});return'mail'}catch(e){await runTransaction(R('users/'+uid+'/'+(t==='g'?'g':'c')),v=>(+v||0)+n);return'direct'}},
- async uidOf(name){const k=norm(name);if(!k)return null;return(await get(R('usernames/'+k))).val()||null},
+ async uidOf(name){return __findUid(name)},
  async grantByName(name,t,n){const uid=await this.uidOf(name);if(!uid)return null;let nn=name;try{nn=(await get(R('users/'+uid+'/n'))).val()||name}catch(e){}await this.grant(uid,t,n);return{uid,n:nn}},
  async grantAll(t,n,cb){const{M}=await this.users();const ks=Object.keys(M);let ok=0;for(const k of ks){try{await this.grant(M[k].uid,t,n);ok++}catch(e){}if(cb)cb(ok,ks.length)}return{ok,total:ks.length}},
  async reset(uid,name){await set(R('users/'+uid),{n:name,c:5000,g:0,w:0,p:0,bw:0,bp:0});try{await push(R('grants/'+uid),{t:'reset',ts:Date.now()})}catch(e){}},
- async del(uid,key,name){const f=[];let loc=typeof acctKey=='function'?acctKey(name):key;try{loc=(await get(R('loc/'+uid))).val()||loc}catch(e){}if(loc){try{await set(R('gone/'+loc),Date.now())}catch(e){f.push('gone/'+loc)}}try{await set(R('deleted/'+uid),{t:Date.now()})}catch(e){}for(const p of ['users/'+uid,'loc/'+uid,'usernames/'+norm(name),'pub/'+uid,'flags/'+key,'fr/'+uid,'presence/'+uid,'grants/'+uid,'invites/'+uid]){try{await remove(R(p))}catch(e){f.push(p)}}return f}};
+ async del(uid,key,name){const f=[];let loc=mailKey(name)||key;try{loc=(await get(R('loc/'+uid))).val()||loc}catch(e){}if(loc){try{await set(R('gone/'+fbSeg(loc)),Date.now())}catch(e){f.push('gone/'+loc)}}try{await set(R('deleted/'+uid),{t:Date.now()})}catch(e){}for(const p of ['users/'+uid,'loc/'+uid,'usernames/'+norm(name),'pub/'+uid,'flags/'+key,'fr/'+uid,'presence/'+uid,'grants/'+uid,'invites/'+uid]){try{await remove(R(p))}catch(e){f.push(p)}}return f}};
 const ago=t=>{if(!t)return'';const s=Math.max(0,(Date.now()-t)/1000);if(s<60)return'hace un momento';const m=Math.floor(s/60);if(m<60)return'hace '+m+' min';const h=Math.floor(m/60);if(h<24)return'hace '+h+' h';const d=Math.floor(h/24);return'hace '+d+(d==1?' día':' días')};
 const isOn=p=>!!p&&p.on===true&&Date.now()-(+p.t||0)<150000;
 let pres={},inv={},ivSt={},ivUn=[],ivTick=0,ivInT=0;const ivW={};
@@ -5448,7 +5480,7 @@ const fkey=s=>acctKey(s);
 const myName=()=>{try{return(US()[SES]||{}).n||SES||''}catch(e){return''}};
 const R=p=>FB().R(p),getv=async p=>(await FB().get(R(p))).val();
 const fmtD=t=>{try{return new Date(t).toLocaleString('es',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
-async function target(name){if(!name)throw new Error('Falta el nombre de usuario.');const uid=await getv('usernames/'+norm(name));if(!uid)throw new Error('No existe el usuario "'+name+'".');let n=name;try{n=(await getv('users/'+uid+'/n'))||name}catch(e){}return{uid,n,k:fkey(n)}}
+async function target(name){if(!name)throw new Error('Falta el nombre de usuario.');const uid=await __findUid(name);if(!uid)throw new Error('No existe el usuario "'+name+'".');let n=name;try{n=(await getv('users/'+uid+'/n'))||name}catch(e){}return{uid,n,k:fkey(n)}}
 async function flagsOf(k){const F=(window.__flRemote?await __flRemote.get(k):await getv('flags/'+k))||{};return{v:F.v?1:0,a:F.a?1:0,vip:F.vip?1:0,ban:F.ban?1:0}}
 async function setFlags(k,p){await FB().set(R('flags/'+k),Object.assign(await flagsOf(k),p))}
 async function logCmd(t){try{await FB().push(R('adminlog'),{u:FB().uid(),un:myName().slice(0,16),c:t.slice(0,200),ts:Date.now()})}catch(e){out('⚠ No se pudo registrar en el historial.','e')}}
@@ -5460,7 +5492,7 @@ async function allUsers(){const U=(await getv('users'))||{},ow=await svcUid(),ad
 async function wipeAcc(uid,n){const k=fkey(n),fails=[];let fr=[];try{fr=Object.keys((await getv('fr/'+uid+'/list'))||{})}catch(e){}
  for(const f of fr){try{await FB().remove(R('fr/'+f+'/list/'+uid))}catch(e){}}
  await FB().set(R('deleted/'+uid),{t:Date.now(),by:FB().uid()});
- {let l=k;try{l=(await getv('loc/'+uid))||k}catch(e){}if(l){try{await FB().set(R('gone/'+l),Date.now())}catch(e){fails.push('gone/'+l)}}}
+ {let l=mailKey(n);try{l=(await getv('loc/'+uid))||l}catch(e){}if(l){try{await FB().set(R('gone/'+fbSeg(l)),Date.now())}catch(e){fails.push('gone/'+l)}}}
  const ps=['users/'+uid,'loc/'+uid,'pub/'+uid,'fr/'+uid,'presence/'+uid,'grants/'+uid,'invites/'+uid];if(k){ps.push('flags/'+k);ps.push('usernames/'+k);if(norm(n))ps.push('usernames/'+norm(n))}
  for(const p of ps){try{await FB().remove(R(p))}catch(e){fails.push(p)}}return fails}
 async function resetAcc(uid,n){await FB().set(R('users/'+uid),{n:n||'Jugador',c:5000,g:0,w:0,p:0,ts:Date.now()});await FB().push(R('grants/'+uid),{t:'resetall',n:0,ts:Date.now()})}
@@ -5485,7 +5517,7 @@ const CMD={
  async vaciarsala(a,raw){if(!confirmar(a,'Esto borra todos los mensajes de la sala.'))return 0;const q=a.length?raw.replace(/^\S+\s*/,'').replace(/\s+confirmar\s*$/i,'').trim():'';if(!q)throw new Error('Uso: /vaciarsala <nombre o id> confirmar');const r=(await getv('rooms'))||{},id=Object.keys(r).find(k=>k===q||fkey((r[k]||{}).n)===fkey(q));if(!id)throw new Error('No existe esa sala. Mira /salas.');await FB().remove(R('roomchat/'+id));out('✔ Mensajes de la sala "'+((r[id]||{}).n||id)+'" eliminados.','o');return 1},
  async vip(a){const t=await target(a[0]);await setFlags(t.k,{vip:1});out('✔ '+t.n+' ahora es VIP.','o');return 1},
  async quitarvip(a){const t=await target(a[0]);await setFlags(t.k,{vip:0});out('✔ '+t.n+' ya no es VIP.','o');return 1},
- async distintivos(a){const t=await target(a[0]),f=await flagsOf(t.k);out(t.n+': '+[f.a&&'👑 Administrador',f.v&&'✔ Verificado',f.vip&&'⭐ VIP',f.ban&&'⛔ Suspendido'].filter(Boolean).join(' · ')||t.n+': sin distintivos');return 0},
+ async distintivos(a){const t=await target(a[0]),f=await flagsOf(t.k);out(t.n+': '+([f.a&&'👑 Administrador',f.v&&'✔ Verificado',f.vip&&'⭐ VIP',f.ban&&'⛔ Suspendido'].filter(Boolean).join(' · ')||'sin distintivos'));return 0},
  async dar(a){const ty=tipo(a[0]),t=await target(a[1]),n=num(a[2],1);await FB().push(R('grants/'+t.uid),{t:ty,n,ts:Date.now()});out('✔ Se enviaron '+n+' '+(ty=='c'?'monedas':'gemas')+' a '+t.n+((await onl(t.uid))?' (está conectado: la recibe en segundos).':' (está desconectado: la recibirá cuando abra el juego).'),'o');return 1},
  async quitar(a){const ty=tipo(a[0]),t=await target(a[1]),n=num(a[2],1);await FB().push(R('grants/'+t.uid),{t:'t'+ty,n,ts:Date.now()});out('✔ Se retirarán '+n+' '+(ty=='c'?'monedas':'gemas')+' a '+t.n+'.','o');return 1},
  async fijar(a){const ty=tipo(a[0]),t=await target(a[1]),n=num(a[2],0);await FB().push(R('grants/'+t.uid),{t:'s'+ty,n,ts:Date.now()});out('✔ Se fijarán las '+(ty=='c'?'monedas':'gemas')+' de '+t.n+' en '+n+'.','o');return 1},
@@ -5499,7 +5531,7 @@ const CMD={
  async eliminar(a){if(!confirmar(a,'Esto elimina la cuenta de '+(a[0]||'?')+' y todos sus datos.'))return 0;const t=await target(a[0]),ow=await svcUid(),ad={};if(t.uid===ow||t.uid===FB().uid()||ad[t.uid])throw new Error('No se puede eliminar a un administrador. Quítale la administración primero.');const f=await wipeAcc(t.uid,t.n);out('✔ Cuenta de '+t.n+' eliminada'+(f.length?' (no se pudo borrar: '+f.join(', ')+')':'')+'.\nPara liberar el nombre por completo, bórrala también en Firebase → Authentication.','o');return 1},
  async eliminartodos(a){if(!confirmar(a,'Esto elimina TODAS las cuentas y sus datos, excepto el creador y los administradores.'))return 0;const{U,ow,ad}=await allUsers();let ok=0;for(const uid of Object.keys(U)){if(uid===ow||ad[uid])continue;try{const f=await wipeAcc(uid,(U[uid]&&U[uid].n)||'');if(!f.length)ok++}catch(e){}}out('✔ '+ok+' cuenta(s) eliminada(s).\nPara liberar los nombres, borra también los usuarios en Firebase → Authentication.','o');return 1},
  async daratodos(a){if(a.length!==2)throw new Error('Uso: /daratodos monedas|gemas <cantidad>');const ty=tipo(a[0]),n=num(a[1],1),{U,ow}=await allUsers();let ok=0;for(const uid of Object.keys(U)){if(uid===ow)continue;try{await FB().push(R('grants/'+uid),{t:ty,n,ts:Date.now()});ok++}catch(e){}}out('✔ '+n+' '+(ty=='c'?'monedas':'gemas')+' enviadas a '+ok+' cuenta(s).','o');return 1},
- async buscar(a){const q=fkey(a.join(' '));if(!q)throw new Error('Uso: /buscar <texto>');const{U}=await allUsers(),L=Object.values(U).map(u=>u&&u.n).filter(n=>n&&fkey(n).includes(q));out(L.length?L.length+' resultado(s):\n'+L.slice(0,40).map(n=>'• '+n).join('\n'):'Sin resultados.');return 0},
+ async buscar(a){const q=foldNm(a.join(' '));if(!q)throw new Error('Uso: /buscar <texto>');const{U}=await allUsers(),L=Object.values(U).map(u=>u&&u.n).filter(n=>n&&foldNm(n).includes(q));out(L.length?L.length+' resultado(s):\n'+L.slice(0,40).map(n=>'• '+n).join('\n'):'Sin resultados.');return 0},
  async conectados(){const{U}=await allUsers(),ids=Object.keys(U).slice(0,150),L=[];await Promise.all(ids.map(async id=>{try{const p=await getv('presence/'+id);if(p&&p.on&&Date.now()-(+p.t||0)<90000)L.push((U[id]&&U[id].n)||id)}catch(e){}}));out(L.length?L.length+' conectado(s):\n'+L.map(n=>'● '+n).join('\n'):'Nadie conectado ahora.');return 0},
  async estadisticas(){const{U,ad}=await allUsers(),L=Object.values(U);let c=0,g=0,p=0,ban=0;L.forEach(u=>{c+=+u.c||0;g+=+u.g||0;p+=+u.p||0});try{ban=Object.values((await getv('flags'))||{}).filter(f=>f&&f.ban).length}catch(e){}out(['Cuentas: '+L.length,'Administradores: '+Object.keys(ad).length,'Suspendidas: '+ban,'Monedas en circulación: '+c,'Gemas en circulación: '+g,'Partidas jugadas: '+p].join('\n'),'c');return 0},
  async mantenimiento(a,raw){const m=norm(a[0]);if(m!=='on'&&m!=='off')throw new Error('Uso: /mantenimiento on|off [mensaje]');const msg=raw.replace(/^\S+\s+\S+\s*/,'').trim().slice(0,120);await FB().set(R('maintenance'),{on:m==='on',m:msg,t:Date.now()});try{await FB().push(R('notifs'),{m:m==='on'?'Mantenimiento: '+(msg||'el juego estará en mantenimiento por un momento.'):'El mantenimiento terminó. ¡Ya puedes jugar!',t:Date.now(),k:'m'})}catch(e){}out('✔ Mantenimiento '+(m==='on'?'ACTIVADO: los jugadores no pueden entrar.':'desactivado.'),'o');return 1},
