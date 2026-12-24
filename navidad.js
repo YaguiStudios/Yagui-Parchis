@@ -10,6 +10,14 @@ const ico=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor
 const GIFT=ico('<path d="M3 8h18v4H3zM5 13h14v8H5z"/><path d="M12 8C8 8 6 3 9 3s3 5 3 5 0-5 3-5 1 5-3 5" fill="none" stroke="currentColor" stroke-width="2"/>');
 const TREE=ico('<path d="M12 2l6 8h-3l5 7h-7v5h-2v-5H4l5-7H6z"/>');
 const css=`#nvBtn{position:fixed!important;right:10px;top:225px;z-index:9;width:52px!important;height:52px;padding:0;border-radius:50%;border:3px solid var(--gold);background:var(--gl),linear-gradient(#5909d0,#4407a3);box-shadow:0 3px 0 var(--ink);color:#fff;animation:nvP 1.6s ease-in-out infinite}
+#nv{padding:0}#nv .box{max-width:520px;height:100%;max-height:100%;border-radius:0;padding:12px 12px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(#ffffff22 1.5px,#0000 2px) 0 0/34px 34px,linear-gradient(#1b0650,#4a1a9e 45%,#25085f)!important}
+#nv .tabs{position:sticky;top:-12px;z-index:3;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;background:#1b0650;padding:8px 2px;margin:0 -4px}#nv .tabs .btn{flex:none}
+#nv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+#nv .tile{font:700 13px var(--y-font);color:#fff;background:var(--gl),linear-gradient(#6a1fd6,#32097a);border:3px solid var(--ink);border-radius:18px;padding:10px 4px;box-shadow:0 4px 0 var(--ink)}#nv .tile b{display:block;font-size:30px;line-height:1.3}#nv .tile:disabled{opacity:.45}#nv .tile.hot{border-color:#ffd34d;animation:nvP 1.4s infinite}
+#nv .time{display:flex;gap:8px;justify-content:center}#nv .time span{background:#16053499;border:3px solid var(--ink);border-radius:14px;padding:6px 0;width:64px;font:800 22px var(--y-font)}#nv .time small{display:block;font-size:10px}
+.art .fly{animation:nvS 9s linear infinite}@keyframes nvS{from{transform:translateX(-90px)}to{transform:translateX(330px)}}
+.art .f{animation:nvD 4s linear infinite}@keyframes nvD{to{transform:translateY(150px)}}
+#nv progress{width:100%;accent-color:#ffd34d}
 @keyframes nvP{50%{transform:scale(1.12)}}
 #nv .tabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}#nv .tabs .btn{margin:0;padding:6px 9px;font-size:13px}#nv .tabs .on{outline:3px solid #cfaeff}
 #nv .art{width:100%;border-radius:18px;border:3px solid var(--ink);display:block;margin-bottom:8px}
@@ -17,7 +25,7 @@ const css=`#nvBtn{position:fixed!important;right:10px;top:225px;z-index:9;width:
 #nvW{width:220px;height:220px;border-radius:50%;margin:14px auto 4px;border:6px solid var(--ink);position:relative;transition:transform 3.5s cubic-bezier(.15,.7,.1,1)}
 #nvW i{position:absolute;left:50%;top:50%;width:92px;margin-top:-8px;transform-origin:0 50%;font:800 11px var(--y-font);text-align:right}
 #nvG{position:relative;height:280px;overflow:hidden;background:#16053466;border:3px solid var(--ink);border-radius:20px}
-#nvG button{position:absolute;top:-50px;font-size:34px;background:none;border:0;padding:4px;animation:nvF 2.6s linear forwards}@keyframes nvF{to{top:290px}}
+#nvG>button{position:absolute;top:-50px;font-size:34px;background:none;border:0;padding:4px;animation:nvF 2.6s linear forwards}@keyframes nvF{to{top:290px}}
 #nv{position:fixed;inset:0;z-index:9001;display:flex;padding:14px;overflow:auto}
 #nv .box{display:block;box-sizing:border-box;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;margin:auto;padding:16px;text-align:center;color:#fff}
 #nv h1{font-size:25px;margin:8px 0 14px}#nv h2{margin:14px 0 8px}
@@ -40,36 +48,60 @@ async function claim(key,r){
  catch(e){showToast('No se pudo reclamar. Revisa tu conexión.')}
 }
 function modal(html){box?.remove();box=document.createElement('div');box.id='nv';box.className='ov';box.innerHTML=`<div class="box"><div class="nvL"></div>${html}<p><button class="btn sm" data-a="x">Cerrar</button></p></div>`;document.body.append(box)}
-const ART=`<svg class="art" viewBox="0 0 300 130"><rect width="300" height="130" fill="#1b0650"/><circle cx="252" cy="30" r="16" fill="#ffe9a8"/><path d="M0 105Q75 85 150 105T300 100V130H0Z" fill="#eef0ff"/><path d="M150 14l28 36h-13l25 32h-16l24 28H102l24-28h-16l25-32h-13Z" fill="#1f9d55"/><path d="M150 4l4 9 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#ffd34d"/>${[[140,45,'#f55'],[162,60,'#fd4'],[132,77,'#5cf'],[170,88,'#f7c'],[145,100,'#fd4']].map(([x,y,c])=>`<circle class="l" cx="${x}" cy="${y}" r="5" fill="${c}"/>`).join('')}<path fill="#e02f35" d="M55 90h34v28H55zM215 95h30v25h-30z"/><path fill="#ffd34d" d="M69 90h6v28h-6zM227 95h6v25h-6z"/></svg>`;
+const dot=(x,y,r,c,k='',d=0)=>`<circle class="${k}" cx="${x}" cy="${y}" r="${r}" fill="${c}" style="animation-delay:-${d}s"/>`;
+const house=(x,c)=>`<path fill="${c}" d="M${x} 128h40v30h-40z"/><path fill="#fff" d="M${x-6} 130l26-22 26 22z"/><path class="l" fill="#ffd34d" d="M${x+8} 136h9v9h-9zM${x+24} 136h9v9h-9z"/>`;
+const ART=`<svg class="art" viewBox="0 0 300 170"><defs><linearGradient id="nvSky" x2="0" y2="1"><stop stop-color="#0b0233"/><stop offset="1" stop-color="#6a2bc4"/></linearGradient></defs><rect width="300" height="170" fill="url(#nvSky)"/>${dot(255,32,19,'#ffe9a8')}${dot(247,27,17,'#24106a')}<g class="fly"><text y="42" font-size="22">🦌🦌🛷🎅</text></g><path d="M0 140Q70 115 150 138T300 132V170H0Z" fill="#eef0ff"/>${house(16,'#c0303a')}${house(242,'#2b74d9')}<path d="M150 42l30 38h-14l28 34h-17l27 30H96l27-30h-17l28-34h-14z" fill="#1f9d55"/><path fill="#7a4a21" d="M143 144h14v14h-14z"/><text x="150" y="47" text-anchor="middle" font-size="24" fill="#ffd34d">★</text>${[[140,72,'#f55'],[162,86,'#fd4'],[132,104,'#5cf'],[170,112,'#f7c'],[146,126,'#fd4'],[118,134,'#f55'],[180,136,'#5cf']].map(([x,y,c],i)=>dot(x,y,4.5,c,'l',i%2/2)).join('')}<text x="102" y="160" font-size="20">🎁</text><text x="178" y="160" font-size="20">⛄</text>${Array.from({length:22},(_,i)=>dot(i*47%300,i*29%40-20,1.6,'#fff','f',i%8/2)).join('')}</svg>`;
 const dn=()=>Math.max(0,Math.floor((now()-CFG.ini)/864e5));
 const DIA=i=>i%7==6?{g:6}:i%3==2?{g:2}:{c:400+100*(i%7)};
-const left=()=>{const s=Math.max(0,(CFG.fin-now())/1e3|0);return `${s/86400|0}d ${s/3600%24|0}h ${s/60%60|0}m ${s%60}s`};
+const left=()=>{const s=Math.max(0,(CFG.fin-now())/1e3|0);return [[s/86400,'días'],[s/3600%24,'horas'],[s/60%60,'min'],[s%60,'seg']].map(([v,n])=>`<span>${v|0}<small>${n}</small></span>`).join('')};
 const btn=(a,t,off2)=>`<button class="btn sm" data-a="${a}" ${off2?'disabled':''}>${t}</button>`;
 const row=(t,b)=>`<div class="row"><span>${t}</span>${b}</div>`;
 let tab='ini',spinning=false,playing=false;
+const pts=()=>Object.keys(D.c||{}).filter(k=>k[0]!='L').length*10+(D.p?.play||0)*5+(D.p?.win||0)*10;
+const LV=[{c:500},{g:2},{c:800},{d:'ev-nav',x:'Dado navideño'},{g:4},{c:1500},{t:'noel',x:'Título Duende'},{g:6},{c:2500},{f:'nav',x:'Marco navideño'},{g:10},{c:6000,g:15}];
+const PASO=30;
+const DAILY=[['Juega 1 partida hoy','play',1,{c:300}],['Juega 3 partidas hoy','play',3,{g:2}],['Gana 1 partida hoy','win',1,{c:600}],['Captura 2 fichas hoy','cap',2,{c:400}]];
+const ORN=['🔴','🟡','🔵','⭐','🎀','🔔','🍬','🕯️'];
+const tree=()=>{try{return JSON.parse(localStorage.getItem('nv_tree'))||[]}catch(e){return[]}};
+const tile=(a,ic,t,dis,hot)=>`<button class="tile ${hot?'hot':''}" data-a="${a}" ${dis?'disabled':''}><b>${ic}</b>${t}</button>`;
+const bar=(n,v,q,r,a,done)=>row(`${n} (${Math.min(v,q)}/${q})<br><small>${txt(r)}</small><progress value="${v}" max="${q}"></progress>`,btn(a,done?'Listo':'Reclamar',v<q||done||!on()));
 function panel(t=tab){
- tab=t;playing=false;const c=D.c||{},p=D.p||{},d=day();
- let h=`<h1>Navidad Real de Yagui</h1><div class="tabs">`+[['ini','Inicio'],['mis','Misiones'],['rul','Ruleta'],['jue','Juego'],['rank','Ranking']].map(([k,n])=>`<button class="btn sm ${k==t?'on':''}" data-a="t_${k}">${n}</button>`).join('')+'</div><br>';
- if(t=='ini')h+=ART+`<p>${on()?'El evento termina en <b id="nvT">'+left()+'</b>':'El evento terminó. Reclama tus premios.'}</p>`+row(`${GIFT} Regalo de bienvenida<br><small>2500 monedas y 5 gemas</small>`,btn('gift',c.gift?'Reclamado':'Reclamar',c.gift||!on()))+row(`Calendario, día ${dn()+1}<br><small>${txt(DIA(dn()))}</small>`,btn('cal',c['a'+d]?'Reclamado':'Abrir',c['a'+d]||!on()));
- if(t=='mis')h+=MIS.map(([n,k,q,r],i)=>{const v=Math.min(p[k]||0,q);return row(`${n} (${v}/${q})<br><small>${txt(r)}</small><progress value="${v}" max="${q}" style="width:100%"></progress>`,btn('m'+i,c['m'+i]?'Listo':'Reclamar',v<q||c['m'+i]))}).join('');
+ const sc=t==tab?box?.querySelector('.box')?.scrollTop||0:0;tab=t;playing=false;const c=D.c||{},p=D.p||{},d=day(),P2=pts();
+ let h=`<div class="tabs">`+[['ini','🏠 Inicio'],['cam','🛤️ Camino'],['cal','📅 Calendario'],['mis','📜 Misiones'],['jue','🎮 Juegos'],['arb','🎄 Árbol'],['rul','🎡 Ruleta'],['rank','🏆 Ranking']].map(([k,n])=>`<button class="btn sm ${k==t?'on':''}" data-a="t_${k}">${n}</button>`).join('')+'</div><h1>Navidad Real de Yagui</h1>';
+ if(t=='ini')h+=ART+(on()?`<p>Termina en</p><div class="time" id="nvT">${left()}</div>`:'<p>El evento terminó. Reclama tus premios.</p>')+row(`⭐ ${P2} puntos navideños<progress value="${P2%PASO}" max="${PASO}"></progress>`,btn('t_cam','Ver camino'))+`<div class="grid">${tile('gift','🎁',c.gift?'Reclamado':'Bienvenida',c.gift||!on(),!c.gift)}${tile('t_cal','📅','Calendario',0,!c['k'+dn()])}${tile('t_mis','📜','Misiones')}${tile('t_jue','🎮','3 premios al día')}${tile('t_arb','🎄','Tu árbol')}${tile('t_rul','🎡','Ruleta',0,!c['d'+d])}</div>`;
+ if(t=='cam')h+=`<p>Ganas puntos jugando, ganando y reclamando premios. Llevas <b>${P2}</b>.</p>`+LV.map((r,i)=>row(`<b>Nivel ${i+1}</b> · ${(i+1)*PASO} pts<br><small>${txt(r)}</small>`,btn('L'+i,c['L'+i]?'✓':P2<(i+1)*PASO?'🔒':'Reclamar',c['L'+i]||P2<(i+1)*PASO))).join('');
+ if(t=='cal')h+='<p>Una puerta cada día. Si la dejas pasar, se pierde.</p><div class="grid">'+Array.from({length:14},(_,i)=>tile(i==dn()?'cal':'no',c['k'+i]?'✅':i==dn()?'🎁':i<dn()?'❌':'🔒',`Día ${i+1}<br><small>${txt(DIA(i))}</small>`,i!=dn()||c['k'+i]||!on(),i==dn()&&!c['k'+i])).join('')+'</div>';
+ if(t=='mis')h+='<h2>De hoy</h2>'+DAILY.map(([n,k,q,r],i)=>bar(n,p[k+d]||0,q,r,'D'+i,c['D'+i+'_'+d])).join('')+'<h2>Del evento</h2>'+MIS.map(([n,k,q,r],i)=>bar(n,p[k]||0,q,r,'m'+i,c['m'+i])).join('');
+ if(t=='jue')h+=`<div class="grid">${tile('play','🎁','Atrapa<br><small>500 monedas</small>',!on())}${tile('mem','🧠','Memoria<br><small>3 gemas</small>',!on())}${tile('ice','❄️','Copos<br><small>400 monedas</small>',!on())}</div><p id="nvS">Atrapa: 15 regalos en 20 s. Memoria: 6 parejas en 18 turnos. Copos: rompe 25 en 20 s.</p><div id="nvG"></div>`;
+ if(t=='arb'){const a=tree();h+=`<div style="font:40px/1.25 sans-serif">⭐<br>${[1,2,3,4].map((n,f)=>Array.from({length:n+1},(_,j)=>a[f*(f+3)/2+j]||'🌲').join('')).join('<br>')}<br>🟫</div><p>Toca adornos hasta llenar los 14 huecos (${a.length}/14).</p><div class="grid">${ORN.map((o,i)=>tile('orn'+i,o,'Poner',a.length>=14)).join('')}${tile('clr','🧹','Quitar todo')}</div>`+btn('deco',c.deco?'Premio reclamado':'Reclamar 1500 monedas',a.length<14||c.deco||!on())}
  if(t=='rul'){const n=RULETA.length;h+=`<div style="font-size:24px">▼</div><div id="nvW" style="background:conic-gradient(${RULETA.map((_,i)=>`${i%2?'#e02f35':'#1f8a4c'} ${i*360/n}deg ${(i+1)*360/n}deg`)})">${RULETA.map((r,i)=>`<i style="transform:rotate(${(i+.5)*360/n-90}deg)">${r.x?r.x.split(' ')[0]:r.c?r.c+' 🪙':r.g+' 💎'}</i>`).join('')}</div><p>${c['d'+d]?'Hoy ganaste: '+c['d'+d]:'Tienes 1 giro hoy'}</p>`+btn('spin','Girar',c['d'+d]||!on())}
- if(t=='jue')h+=`<p>Atrapa 15 regalos en 20 segundos y gana 500 monedas. Un premio al día.</p><div id="nvG"></div><p id="nvS">${c['g'+d]?'Premio de hoy ya reclamado':''}</p>`+btn('play','Jugar',!on());
- modal(h);
+ modal(h);box.querySelector('.box').scrollTop=sc;
 }
-setInterval(()=>{const e=document.getElementById('nvT');if(e)e.textContent=left()},1000);
 async function spin(){
  if(spinning)return;spinning=true;const n=RULETA.length,i=crypto.getRandomValues(new Uint32Array(1))[0]%n,w=document.getElementById('nvW'),key='d'+day();
  const before=(D.c||{})[key];await claim(key,RULETA[i]);
  if(!before&&(D.c||{})[key]){w.style.transform=`rotate(${1800-(i+.5)*360/n}deg)`;await new Promise(r=>setTimeout(r,3700))}
  spinning=false;if(w.isConnected)panel('rul');
 }
-function play(){
- if(playing)return;playing=true;let n=0,t=20;const g=document.getElementById('nvG'),m=document.getElementById('nvS');
- const show=()=>m.textContent=`Regalos: ${n}. Quedan ${t} s`;show();
- const a=setInterval(()=>{const b=document.createElement('button');b.textContent='🎁';b.style.left=Math.random()*80+'%';b.onpointerdown=()=>{n++;b.remove();show()};b.onanimationend=()=>b.remove();g.append(b)},600);
- const z=setInterval(async()=>{t--;show();if(t>0&&g.isConnected)return;clearInterval(a);clearInterval(z);playing=false;if(!g.isConnected)return;g.innerHTML='';
-  m.textContent=n>=15?`¡Ganaste! Atrapaste ${n}.`:`Atrapaste ${n}. Necesitas 15, inténtalo otra vez.`;if(n>=15&&on())await claim('g'+day(),{c:500})},1000);
+async function win(key,r,m){m.textContent='¡Ganaste!';if(on()&&!(D.c||{})[key]){await claim(key,r);m.textContent='¡Ganaste '+txt(r)+'!'}else m.textContent='¡Ganaste! El premio de hoy ya es tuyo.'}
+function play(ic='🎁',meta=15,key='g',r={c:500},cada=600){
+ if(playing)return;playing=true;let n=0,t=20;const g=document.getElementById('nvG'),m=document.getElementById('nvS');g.innerHTML='';g.style.display='';
+ const show=()=>m.textContent=`${ic} ${n}/${meta} · ${t} s`;show();g.scrollIntoView({block:'nearest'});
+ const a=setInterval(()=>{const b=document.createElement('button'),bad=Math.random()<.18;b.textContent=bad?'💣':ic;b.style.left=Math.random()*80+'%';b.onpointerdown=()=>{n=bad?Math.max(0,n-3):n+1;b.remove();show()};b.onanimationend=()=>b.remove();g.append(b)},cada);
+ const z=setInterval(()=>{t--;show();if(t>0&&g.isConnected)return;clearInterval(a);clearInterval(z);playing=false;if(!g.isConnected)return;g.innerHTML='';
+  if(n>=meta)win(key+day(),r,m);else m.textContent=`${n}/${meta}. Inténtalo otra vez.`},1000);
 }
+function memoria(){
+ if(playing)return;const g=document.getElementById('nvG'),m=document.getElementById('nvS');let open=[],turn=0,ok=0;
+ const cards=['🎅','🎄','⛄','🦌','🎁','🔔'].flatMap(x=>[x,x]).sort(()=>Math.random()-.5);
+ g.style.display='contents';g.innerHTML='<div class="grid"></div>';m.textContent='Encuentra las parejas. Turnos: 0/18';
+ cards.forEach(x=>{const b=document.createElement('button');b.className='tile';b.innerHTML='<b>❔</b>';b.onclick=()=>{
+  if(open.length>1||b.dataset.v||turn>=18)return;b.dataset.v=x;b.innerHTML=`<b>${x}</b>`;open.push(b);if(open.length<2)return;
+  turn++;m.textContent=`Turnos: ${turn}/18`;const[u,v]=open;
+  if(u.dataset.v==v.dataset.v){open=[];if(++ok==6)return win('mm'+day(),{g:3},m)}else setTimeout(()=>{for(const e of open){delete e.dataset.v;e.innerHTML='<b>❔</b>'}open=[]},700);
+  if(turn>=18)m.textContent='Sin turnos. Toca Memoria para reintentar.'};g.firstChild.append(b)});
+}
+setInterval(()=>{const e=document.getElementById('nvT');if(e)e.innerHTML=left()},1000);
 const prize=i=>i==0?{x:'Rey de la Navidad',t:'reyn'}:i==1?{x:'Marco dorado navideño',f:'ndo'}:i==2?{c:5000}:i<10?{x:'Insignia navideña',t:'insn'}:null;
 const esc=s=>String(s).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
 let lista=[];
@@ -85,11 +117,17 @@ document.addEventListener('click',async e=>{
  if(a=='t_rank')return ranking();
  if(a.startsWith('t_'))return panel(a.slice(2));
  if(a=='play')return play();
+ if(a=='ice')return play('❄️',25,'h',{c:400},400);
+ if(a=='mem')return memoria();
+ if(a.startsWith('orn')||a=='clr'){const l=a=='clr'?[]:[...tree(),ORN[+a.slice(3)]].slice(0,14);try{localStorage.setItem('nv_tree',JSON.stringify(l))}catch(e){}return panel()}
  if(a=='prize'){const i=lista.findIndex(x=>x[0]==uid);await claim('rank',prize(i));return ranking()}
  if(!on())return;
  if(a=='spin')return spin();
  if(a=='gift')await claim('gift',{c:2500,g:5});
- else if(a=='cal')await claim('a'+day(),DIA(dn()));
+ else if(a=='cal')await claim('k'+dn(),DIA(dn()));
+ else if(a=='deco'){if(tree().length>=14)await claim('deco',{c:1500})}
+ else if(a[0]=='L'){const i=+a.slice(1);if(pts()>=(i+1)*PASO)await claim('L'+i,LV[i])}
+ else if(a[0]=='D'){const i=+a.slice(1),[,k,q,r]=DAILY[i];if((D.p?.[k+day()]||0)>=q)await claim('D'+i+'_'+day(),r)}
  else if(a[0]=='m'){const k=+a.slice(1),[,q,n,r]=MIS[k];if((D.p?.[q]||0)>=n)await claim('m'+k,r)}
  panel();
 });
@@ -97,7 +135,7 @@ function hook(){
  const prev=window.__mis;
  window.__mis=function(k){
   if(on()&&['play','win','cap'].includes(k)){
-   runTransaction(R(P()+'/p/'+k),v=>(v||0)+1).catch(()=>{});
+   for(const q of[k,k+day()])runTransaction(R(P()+'/p/'+q),v=>(v||0)+1).catch(()=>{});
    if(k=='win')runTransaction(R('navidad_rank/'+uid),v=>({n:JSON.parse(localStorage.getItem('parchis_users')||'{}')[SES]?.n||'Jugador',w:(v?.w||0)+1})).catch(()=>{});
   }
   return prev?.apply(this,arguments);
@@ -111,7 +149,7 @@ const wait=setInterval(()=>{
  onValue(R(P()),s=>{
   D=s.val()||{};
   if(!first)return;first=false;
-  const all=[...RULETA,...MIS.map(m=>m[3]),...[0,1,3].map(prize)];Object.values(D.c||{}).forEach(v=>{const r=all.find(x=>x.x==v);if(r)window.__yxGive?.(r)});
+  const all=[...LV,...RULETA,...MIS.map(m=>m[3]),...[0,1,3].map(prize)];Object.values(D.c||{}).forEach(v=>{const r=all.find(x=>x.x==v);if(r)window.__yxGive?.(r)});
   if(now()<CFG.ini||now()>=CFG.cierre)return;
   document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
   document.body.insertAdjacentHTML('beforeend',`<button type="button" id="nvBtn" data-a="open" aria-label="Evento de Navidad">${TREE}</button>`);
