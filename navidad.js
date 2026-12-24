@@ -18,6 +18,18 @@ const css=`#nvBtn{position:fixed!important;right:10px;top:225px;z-index:9;width:
 .art .fly{animation:nvS 9s linear infinite}@keyframes nvS{from{transform:translateX(-90px)}to{transform:translateX(330px)}}
 .art .f{animation:nvD 4s linear infinite}@keyframes nvD{to{transform:translateY(150px)}}
 #nv progress{width:100%;accent-color:#ffd34d}
+#nv h1{font-size:30px;text-shadow:0 0 14px #cfaeff,0 3px 0 var(--ink)}
+#nv .box:before{content:'🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵 🔴 🟡 🟢 🔵';display:block;white-space:nowrap;overflow:hidden;font-size:11px;animation:nvL 1.2s steps(2) infinite;border-top:2px solid #0d5c33}
+#nv .nvL{display:none}#nv .nvX{float:right;width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:#c9253a;color:#fff;font:800 18px sans-serif;margin:4px 0}
+#nv .tabs{clear:both}#nv .tabs em{font:800 11px sans-serif;background:#e02f35;border-radius:9px;padding:1px 6px;margin-left:4px}
+#nv .row,#nv .tile{animation:nvIn .35s both}#nv.quieto .row,#nv.quieto .tile{animation:none}@keyframes nvIn{from{opacity:0;transform:translateY(14px)}}
+#nv .row{background:linear-gradient(120deg,#5a1cb8aa,#1c0660cc);box-shadow:0 4px 0 var(--ink)}#nv .art{box-shadow:0 0 22px #a66bff}#nv .tile.hot{animation:nvP 1.4s infinite}
+#nvC{position:fixed;inset:0;z-index:9100;display:flex;align-items:center;justify-content:center;background:#10022fbb;overflow:hidden}
+#nvC div{font:800 24px var(--y-font);color:#fff;text-align:center;padding:24px 34px;border:4px solid var(--gold);border-radius:24px;background:linear-gradient(#6a1fd6,#32097a);animation:nvIn .4s}#nvC b{display:block;font-size:64px}
+#nvC i{position:absolute;top:-30px;font-style:normal;font-size:22px;animation:nvF2 2s linear forwards}@keyframes nvF2{to{transform:translateY(110vh) rotate(360deg)}}
+#nvBtn[data-n]:not([data-n=""]):after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:20px;border-radius:10px;background:#e02f35;border:2px solid #fff;font:800 12px/18px sans-serif;color:#fff}
+#nv .row.sig{border-color:#ffd34d;background:linear-gradient(120deg,#8a2be2,#4a0fa8);box-shadow:0 0 16px #ffd34d88}
+#nv .box>p:last-child{position:sticky;bottom:-8px;z-index:3;margin:8px 0 0;padding:6px 0;background:#25085fee;border-radius:14px}
 @keyframes nvP{50%{transform:scale(1.12)}}
 #nv .tabs{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}#nv .tabs .btn{margin:0;padding:6px 9px;font-size:13px}#nv .tabs .on{outline:3px solid #cfaeff}
 #nv .art{width:100%;border-radius:18px;border:3px solid var(--ink);display:block;margin-bottom:8px}
@@ -41,7 +53,16 @@ const css=`#nvBtn{position:fixed!important;right:10px;top:225px;z-index:9;width:
 @media(prefers-reduced-motion:reduce){.nvS,.nvL{animation:none}}`;
 const R=p=>ref(db,p),P=()=>'navidad/'+uid;
 function pay(r){if(r.c){coins+=r.c;save()}if(r.g){gems+=r.g;saveG()}updBal();if(r.t||r.f||r.d)window.__yxGive?.(r);window.__syncSoon&&__syncSoon()}
+function fiesta(r){
+ const e=document.createElement('div');e.id='nvC';e.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${i*37%100}%;animation-delay:${i%9/10}s">${['🎉','✨','❄️','⭐','🎊'][i%5]}</i>`).join('')+`<div><b>🎁</b>¡Ganaste!<br>${txt(r)}</div>`;
+ e.onclick=()=>e.remove();document.body.append(e);setTimeout(()=>e.remove(),2600);
+ try{const a=new AudioContext();[523,659,784,1046].forEach((f,i)=>{const o=a.createOscillator(),v=a.createGain(),t=a.currentTime+i*.11;o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(v).connect(a.destination);o.start(t);o.stop(t+.3)});setTimeout(()=>a.close(),900)}catch(x){}
+}
 async function claim(key,r){
+ const had=(D.c||{})[key];await claim0(key,r);
+ if(!had&&(D.c||{})[key]&&!spinning)fiesta(r);
+}
+async function claim0(key,r){
  try{const t=await runTransaction(R(P()+'/c/'+key),v=>v===null?txt(r):undefined,{applyLocally:false});
   if(!t.committed)return showToast('Ya reclamaste este premio');
   pay(r);showToast('Recibiste '+txt(r))}
@@ -65,25 +86,52 @@ const ORN=['🔴','🟡','🔵','⭐','🎀','🔔','🍬','🕯️'];
 const tree=()=>{try{return JSON.parse(localStorage.getItem('nv_tree'))||[]}catch(e){return[]}};
 const tile=(a,ic,t,dis,hot)=>`<button class="tile ${hot?'hot':''}" data-a="${a}" ${dis?'disabled':''}><b>${ic}</b>${t}</button>`;
 const bar=(n,v,q,r,a,done)=>row(`${n} (${Math.min(v,q)}/${q})<br><small>${txt(r)}</small><progress value="${v}" max="${q}"></progress>`,btn(a,done?'Listo':'Reclamar',v<q||done||!on()));
+const can=()=>now()<CFG.cierre;
+function listos(){
+ const c=D.c||{},p=D.p||{},d=day(),P2=pts(),l=[];
+ DAILY.forEach(([,k,q,r],i)=>{if((p[k+d]||0)>=q&&!c['D'+i+'_'+d])l.push(['D'+i+'_'+d,r])});
+ MIS.forEach(([,k,q,r],i)=>{if((p[k]||0)>=q&&!c['m'+i])l.push(['m'+i,r])});
+ LV.forEach((r,i)=>{if(P2>=(i+1)*PASO&&!c['L'+i])l.push(['L'+i,r])});
+ return can()?l:[];
+}
+const nav=t=>'<button class="nvX" data-a="x" aria-label="Cerrar">✕</button><h1>Navidad Real de Yagui</h1><div class="tabs">'+[['ini','🎅 Hoy'],['cam','🎁 Premios'],['rank','🏆 Ranking']].map(([k,n])=>`<button class="btn sm ${k==t?'on':''}" data-a="t_${k}">${n}${k=='cam'&&listos().length?`<em>${listos().length}</em>`:''}</button>`).join('')+'</div>';
 function panel(t=tab){
- const sc=t==tab?box?.querySelector('.box')?.scrollTop||0:0;tab=t;playing=false;const c=D.c||{},p=D.p||{},d=day(),P2=pts();
- let h=`<div class="tabs">`+[['ini','🏠 Inicio'],['cam','🛤️ Camino'],['cal','📅 Calendario'],['mis','📜 Misiones'],['jue','🎮 Juegos'],['arb','🎄 Árbol'],['rul','🎡 Ruleta'],['rank','🏆 Ranking']].map(([k,n])=>`<button class="btn sm ${k==t?'on':''}" data-a="t_${k}">${n}</button>`).join('')+'</div><h1>Navidad Real de Yagui</h1>';
- if(t=='ini')h+=ART+(on()?`<p>Termina en</p><div class="time" id="nvT">${left()}</div>`:'<p>El evento terminó. Reclama tus premios.</p>')+row(`⭐ ${P2} puntos navideños<progress value="${P2%PASO}" max="${PASO}"></progress>`,btn('t_cam','Ver camino'))+`<div class="grid">${tile('gift','🎁',c.gift?'Reclamado':'Bienvenida',c.gift||!on(),!c.gift)}${tile('t_cal','📅','Calendario',0,!c['k'+dn()])}${tile('t_mis','📜','Misiones')}${tile('t_jue','🎮','3 premios al día')}${tile('t_arb','🎄','Tu árbol')}${tile('t_rul','🎡','Ruleta',0,!c['d'+d])}</div>`;
- if(t=='cam')h+=`<p>Ganas puntos jugando, ganando y reclamando premios. Llevas <b>${P2}</b>.</p>`+LV.map((r,i)=>row(`<b>Nivel ${i+1}</b> · ${(i+1)*PASO} pts<br><small>${txt(r)}</small>`,btn('L'+i,c['L'+i]?'✓':P2<(i+1)*PASO?'🔒':'Reclamar',c['L'+i]||P2<(i+1)*PASO))).join('');
- if(t=='cal')h+='<p>Una puerta cada día. Si la dejas pasar, se pierde.</p><div class="grid">'+Array.from({length:14},(_,i)=>tile(i==dn()?'cal':'no',c['k'+i]?'✅':i==dn()?'🎁':i<dn()?'❌':'🔒',`Día ${i+1}<br><small>${txt(DIA(i))}</small>`,i!=dn()||c['k'+i]||!on(),i==dn()&&!c['k'+i])).join('')+'</div>';
- if(t=='mis')h+='<h2>De hoy</h2>'+DAILY.map(([n,k,q,r],i)=>bar(n,p[k+d]||0,q,r,'D'+i,c['D'+i+'_'+d])).join('')+'<h2>Del evento</h2>'+MIS.map(([n,k,q,r],i)=>bar(n,p[k]||0,q,r,'m'+i,c['m'+i])).join('');
- if(t=='jue')h+=`<div class="grid">${tile('play','🎁','Atrapa<br><small>500 monedas</small>',!on())}${tile('mem','🧠','Memoria<br><small>3 gemas</small>',!on())}${tile('ice','❄️','Copos<br><small>400 monedas</small>',!on())}</div><p id="nvS">Atrapa: 15 regalos en 20 s. Memoria: 6 parejas en 18 turnos. Copos: rompe 25 en 20 s.</p><div id="nvG"></div>`;
- if(t=='arb'){const a=tree();h+=`<div style="font:40px/1.25 sans-serif">⭐<br>${[1,2,3,4].map((n,f)=>Array.from({length:n+1},(_,j)=>a[f*(f+3)/2+j]||'🌲').join('')).join('<br>')}<br>🟫</div><p>Toca adornos hasta llenar los 14 huecos (${a.length}/14).</p><div class="grid">${ORN.map((o,i)=>tile('orn'+i,o,'Poner',a.length>=14)).join('')}${tile('clr','🧹','Quitar todo')}</div>`+btn('deco',c.deco?'Premio reclamado':'Reclamar 1500 monedas',a.length<14||c.deco||!on())}
- if(t=='rul'){const n=RULETA.length;h+=`<div style="font-size:24px">▼</div><div id="nvW" style="background:conic-gradient(${RULETA.map((_,i)=>`${i%2?'#e02f35':'#1f8a4c'} ${i*360/n}deg ${(i+1)*360/n}deg`)})">${RULETA.map((r,i)=>`<i style="transform:rotate(${(i+.5)*360/n-90}deg)">${r.x?r.x.split(' ')[0]:r.c?r.c+' 🪙':r.g+' 💎'}</i>`).join('')}</div><p>${c['d'+d]?'Hoy ganaste: '+c['d'+d]:'Tienes 1 giro hoy'}</p>`+btn('spin','Girar',c['d'+d]||!on())}
- modal(h);box.querySelector('.box').scrollTop=sc;
+ const sc=t==tab?box?.querySelector('.box')?.scrollTop||0:0;tab=t;playing=false;const c=D.c||{},p=D.p||{},d=day(),P2=pts(),L=listos();
+ let h=nav(t);
+ if(t=='ini'){
+  const hecho=[c['k'+dn()],c['d'+d],c['g'+d],c['mm'+d],...DAILY.map((_,i)=>c['D'+i+'_'+d])].filter(Boolean).length;
+  h+=ART+(on()?`<div class="time" id="nvT">${left()}</div>`:'<p><b>El evento terminó. Reclama lo que te falte antes del 14 de enero.</b></p>');
+  h+='<p><b>Cómo funciona:</b> completa las tareas, gana ⭐ estrellas y abre premios cada vez más grandes.</p>';
+  const falta=DAILY.findIndex((x,i)=>!c['D'+i+'_'+d]);
+  const sig=!on()?null:L.length?[`Tienes ${L.length} premio(s) esperando`,'todo','Reclamar']:!c.gift?['Abre tu regalo de bienvenida','gift','Abrir']:!c['k'+dn()]?['Abre el regalo de hoy','cal','Abrir']:!c['d'+d]?['Gira la ruleta','spin_ver','Ver ruleta']:!c['g'+d]?['Juega a atrapar regalos','play','Jugar']:!c['mm'+d]?['Juega a la memoria','mem','Jugar']:falta>=0?[DAILY[falta][0],'jugar','Ir a jugar']:null;
+  const rs=Math.ceil((864e5-(now()-5*36e5)%864e5)/6e4);
+  if(on())h+=sig?`<div class="row sig"><span><small>SIGUIENTE PASO</small><br><b>${sig[0]}</b></span>${btn(sig[1],sig[2])}</div>`:'<div class="row sig"><span><b>🎉 ¡Completaste todo hoy!</b><br><small>Vuelve mañana por más.</small></span></div>';
+  if(on())h+=`<p><small>Las tareas diarias se renuevan en ${rs/60|0} h ${rs%60} min</small></p>`;
+  if(!c.gift&&sig?.[1]!='gift')h+=row('🎀 <b>Regalo de bienvenida</b><br><small>2500 monedas y 5 gemas</small>',btn('gift','Abrir',!on()));
+  h+=`<h2>Hoy llevas ${hecho} de 8</h2><progress value="${hecho}" max="8"></progress>`
+  +row(`📅 <b>Regalo del día ${dn()+1}</b><br><small>${txt(DIA(dn()))}</small>`,btn('cal',c['k'+dn()]?'✓ Listo':'Abrir',c['k'+dn()]||!on()))
+  +`<h2>Juega Parchís</h2>`+DAILY.map(([n,k,q,r],i)=>{const v=Math.min(p[k+d]||0,q),ok=c['D'+i+'_'+d];return row(`${n} (${v}/${q})<br><small>${txt(r)}</small><progress value="${v}" max="${q}"></progress>`,ok?btn('no','✓ Listo',1):v>=q?btn('D'+i,'Reclamar'):btn('jugar','Ir a jugar',!on()))}).join('')
+  +`<h2>Diversión rápida</h2><div class="grid">${tile('spin_ver','🎡',c['d'+d]?'✓ Girada':'Ruleta',0,!c['d'+d])}${tile('play','🎁',c['g'+d]?'✓ Atrapa':'Atrapa<br><small>500 monedas</small>',!on())}${tile('mem','🧠',c['mm'+d]?'✓ Memoria':'Memoria<br><small>3 gemas</small>',!on())}</div><p id="nvS">Atrapa: toca 15 regalos en 20 s y evita las bombas. Memoria: 6 parejas en 18 turnos.</p><div id="nvG" style="display:none"></div><div id="nvR"></div>`;
+ }
+ if(t=='cam'){const nx=LV.findIndex((r,i)=>P2<(i+1)*PASO);
+  h+=`<h2>⭐ ${P2} estrellas</h2><p>${nx<0?'¡Llegaste al último nivel!':`Te faltan <b>${(nx+1)*PASO-P2}</b> para el nivel ${nx+1}: <b>${txt(LV[nx])}</b>`}</p><progress value="${nx<0?PASO:P2%PASO}" max="${PASO}"></progress><p><small>+10 por cada premio reclamado · +5 por partida · +10 extra por victoria</small></p>`;
+  if(L.length)h+=btn('todo',`Reclamar todo (${L.length})`);
+  h+='<h2>Niveles</h2>'+LV.map((r,i)=>row(`<b>Nivel ${i+1}</b> · ⭐ ${(i+1)*PASO}<br><small>${txt(r)}</small>`,btn('L'+i,c['L'+i]?'✓':P2<(i+1)*PASO?'🔒':'Reclamar',c['L'+i]||P2<(i+1)*PASO||!can()))).join('')
+  +'<h2>Retos de todo el evento</h2>'+MIS.map(([n,k,q,r],i)=>{const v=p[k]||0;return row(`${n} (${Math.min(v,q)}/${q})<br><small>${txt(r)}</small><progress value="${v}" max="${q}"></progress>`,btn('m'+i,c['m'+i]?'✓':'Reclamar',v<q||c['m'+i]||!can()))}).join('')}
+ modal(h);if(sc)box.classList.add('quieto');box.querySelector('.box').scrollTop=sc;
+}
+function ruleta(){
+ const c=D.c||{},d=day(),n=RULETA.length,z=document.getElementById('nvR');
+ z.innerHTML=`<div style="font-size:24px">▼</div><div id="nvW" style="background:conic-gradient(${RULETA.map((_,i)=>`${i%2?'#e02f35':'#1f8a4c'} ${i*360/n}deg ${(i+1)*360/n}deg`)})">${RULETA.map((r,i)=>`<i style="transform:rotate(${(i+.5)*360/n-90}deg)">${r.x?r.x.split(' ')[0]:r.c?r.c+' 🪙':r.g+' 💎'}</i>`).join('')}</div><p>${c['d'+d]?'Hoy ganaste: '+c['d'+d]+'. Vuelve mañana.':'Tienes 1 giro hoy'}</p>`+btn('spin','Girar',c['d'+d]||!on());
+ z.scrollIntoView({block:'nearest'});
 }
 async function spin(){
  if(spinning)return;spinning=true;const n=RULETA.length,i=crypto.getRandomValues(new Uint32Array(1))[0]%n,w=document.getElementById('nvW'),key='d'+day();
  const before=(D.c||{})[key];await claim(key,RULETA[i]);
- if(!before&&(D.c||{})[key]){w.style.transform=`rotate(${1800-(i+.5)*360/n}deg)`;await new Promise(r=>setTimeout(r,3700))}
- spinning=false;if(w.isConnected)panel('rul');
+ if(!before&&(D.c||{})[key]){w.style.transform=`rotate(${1800-(i+.5)*360/n}deg)`;await new Promise(r=>setTimeout(r,3700));fiesta(RULETA[i])}
+ spinning=false;if(w.isConnected)panel('ini');
 }
-async function win(key,r,m){m.textContent='¡Ganaste!';if(on()&&!(D.c||{})[key]){await claim(key,r);m.textContent='¡Ganaste '+txt(r)+'!'}else m.textContent='¡Ganaste! El premio de hoy ya es tuyo.'}
+async function win(key,r,m){m.textContent='¡Ganaste!';if(on()&&!(D.c||{})[key]){await claim(key,r);m.textContent='¡Ganaste '+txt(r)+'!';if(m.isConnected)panel('ini')}else m.textContent='¡Ganaste! El premio de hoy ya es tuyo.'}
 function play(ic='🎁',meta=15,key='g',r={c:500},cada=600){
  if(playing)return;playing=true;let n=0,t=20;const g=document.getElementById('nvG'),m=document.getElementById('nvS');g.innerHTML='';g.style.display='';
  const show=()=>m.textContent=`${ic} ${n}/${meta} · ${t} s`;show();g.scrollIntoView({block:'nearest'});
@@ -107,28 +155,26 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
 let lista=[];
 function ranking(){
  const i=lista.findIndex(x=>x[0]==uid);
- modal(`<h1>Clasificación navideña</h1>`+btn('t_ini','Inicio')+(lista.slice(0,10).map(([u,x],n)=>`<div class="row"><span>${n+1}. ${esc(x.n)}</span><b>${x.w} victorias</b></div>`).join('')||'<p>Gana una partida para aparecer.</p>')+
+ modal(`${nav('rank')}<h2>Clasificación por victorias</h2>`+(lista.slice(0,10).map(([u,x],n)=>`<div class="row"><span>${n+1}. ${esc(x.n)}</span><b>${x.w} victorias</b></div>`).join('')||'<p>Gana una partida para aparecer.</p>')+
  `<p>Tu puesto: ${i<0?'sin clasificar':i+1}</p>`+(now()>=CFG.fin&&i>=0&&prize(i)?`<button class="btn sm" data-a="prize">Reclamar premio</button>`:'')+`<p><small>1.º título Rey de la Navidad, 2.º marco dorado, 3.º 5000 monedas, 4.º a 10.º insignia. Se reclaman del 7 al 13 de enero.</small></p>`);
 }
 document.addEventListener('click',async e=>{
  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
  if(a=='x')return box.remove();
+ if(a=='jugar'){box.remove();return document.getElementById('hPlay')?.click()}
  if(a=='open'||a=='back')return panel('ini');
  if(a=='t_rank')return ranking();
  if(a.startsWith('t_'))return panel(a.slice(2));
- if(a=='play')return play();
- if(a=='ice')return play('❄️',25,'h',{c:400},400);
- if(a=='mem')return memoria();
- if(a.startsWith('orn')||a=='clr'){const l=a=='clr'?[]:[...tree(),ORN[+a.slice(3)]].slice(0,14);try{localStorage.setItem('nv_tree',JSON.stringify(l))}catch(e){}return panel()}
  if(a=='prize'){const i=lista.findIndex(x=>x[0]==uid);await claim('rank',prize(i));return ranking()}
+ if(a=='todo'){let n=0;for(let v=0;v<3;v++)for(const[k,r]of listos()){await claim0(k,r);if(D.c?.[k])n++}if(n)fiesta({x:n+' premios'});return panel()}
+ if(a[0]=='L'||a[0]=='D'||/^m\d/.test(a)){const l=listos().find(([k])=>k==a||a[0]=='D'&&k==a+'_'+day());if(l)await claim(...l);return panel()}
  if(!on())return;
+ if(a=='spin_ver')return ruleta();
  if(a=='spin')return spin();
+ if(a=='play')return play();
+ if(a=='mem')return memoria();
  if(a=='gift')await claim('gift',{c:2500,g:5});
  else if(a=='cal')await claim('k'+dn(),DIA(dn()));
- else if(a=='deco'){if(tree().length>=14)await claim('deco',{c:1500})}
- else if(a[0]=='L'){const i=+a.slice(1);if(pts()>=(i+1)*PASO)await claim('L'+i,LV[i])}
- else if(a[0]=='D'){const i=+a.slice(1),[,k,q,r]=DAILY[i];if((D.p?.[k+day()]||0)>=q)await claim('D'+i+'_'+day(),r)}
- else if(a[0]=='m'){const k=+a.slice(1),[,q,n,r]=MIS[k];if((D.p?.[q]||0)>=n)await claim('m'+k,r)}
  panel();
 });
 function hook(){
@@ -153,7 +199,7 @@ const wait=setInterval(()=>{
   if(now()<CFG.ini||now()>=CFG.cierre)return;
   document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
   document.body.insertAdjacentHTML('beforeend',`<button type="button" id="nvBtn" data-a="open" aria-label="Evento de Navidad">${TREE}</button>`);
-  setInterval(()=>{const h=document.getElementById('home'),b=document.getElementById('nvBtn'),v=h&&!h.classList.contains('hide')&&h.getClientRects().length&&getComputedStyle(h).visibility!='hidden'&&getComputedStyle(h).opacity!='0';b.style.setProperty('display',v?'block':'none','important')},300);
+  setInterval(()=>{const h=document.getElementById('home'),b=document.getElementById('nvBtn'),v=h&&!h.classList.contains('hide')&&h.getClientRects().length&&getComputedStyle(h).visibility!='hidden'&&getComputedStyle(h).opacity!='0';const n=on()?listos().length+(D.c?.['k'+dn()]?0:1)+(D.c?.['d'+day()]?0:1):listos().length;b.dataset.n=n||'';b.style.setProperty('display',v?'block':'none','important')},300);
   if(on()){document.body.classList.add('nvT');document.body.insertAdjacentHTML('beforeend','<div class="nvS"></div>');hook();
    if(!D.c?.gift)modal(`<h1>¡Feliz Navidad!</h1><p>Gracias por formar parte de Yagui Parchís. Tenemos un regalo especial para ti.</p><p style="color:#cfaeff">${GIFT}</p><button class="btn sm" data-a="gift">Reclamar regalo</button>`)}
  },()=>showToast('Evento: faltan las reglas de Firebase'));
