@@ -1,4 +1,4 @@
-import{getDatabase,ref,get,set,onValue,runTransaction}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import{getDatabase,ref,get,set,onValue,runTransaction,serverTimestamp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 const CFG={ini:Date.parse('2026-12-24T00:00:00-05:00'),fin:Date.parse('2027-01-07T00:00:00-05:00'),cierre:Date.parse('2027-01-14T00:00:00-05:00')};
 const MIS=[['Jugar 2 partidas','play',2,{c:500}],['Ganar 1 partida','win',1,{g:3}],['Capturar 5 fichas','cap',5,{c:750}],['Jugar 5 partidas','play',5,{g:5}],['Ganar 3 partidas','win',3,{x:'Marco navideño',f:'nav'}]];
 const RULETA=[{c:300},{c:600},{c:1000},{g:2},{g:4},{x:'Título Duende',t:'noel'},{x:'Dado navideño',d:'ev-nav'},{c:2000}];
@@ -183,7 +183,7 @@ function hook(){
  window.__mis=function(k){
   if(on()&&['play','win','cap'].includes(k)){
    for(const q of[k,k+day()])runTransaction(R(P()+'/p/'+q),v=>(v||0)+1).catch(()=>{});
-   if(k=='win')runTransaction(R('navidad_rank/'+uid),v=>({n:JSON.parse(localStorage.getItem('parchis_users')||'{}')[SES]?.n||'Jugador',w:(v?.w||0)+1})).catch(()=>{});
+   if(k=='win')runTransaction(R('navidad_rank/'+uid),v=>({n:JSON.parse(localStorage.getItem('parchis_users')||'{}')[SES]?.n||'Jugador',w:(v?.w||0)+1,at:serverTimestamp()})).catch(()=>{});
   }
   return prev?.apply(this,arguments);
  };
